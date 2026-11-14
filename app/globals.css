@@ -42,3 +42,45 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Brand emblem: cross pulsing along its vertical & horizontal beams ── */
+@keyframes dc-beam-pulse-y {
+  0%, 100% { opacity: 0.15; transform: scaleY(0.3); }
+  50%      { opacity: 1;    transform: scaleY(1.1); }
+}
+
+@keyframes dc-beam-pulse-x {
+  0%, 100% { opacity: 0.15; transform: scaleX(0.3); }
+  50%      { opacity: 1;    transform: scaleX(1.1); }
+}
+
+@keyframes dc-glow-pulse {
+  0%, 100% { opacity: 0.4; transform: translate(-50%, -50%) scale(0.75); }
+  50%      { opacity: 1;   transform: translate(-50%, -50%) scale(1.2); }
+}
+
+.dc-beam-y {
+  animation: dc-beam-pulse-y 2.4s ease-in-out infinite;
+}
+
+.dc-beam-x {
+  animation: dc-beam-pulse-x 2.4s ease-in-out infinite;
+}
+
+.dc-cross-glow {
+  animation: dc-glow-pulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-beam-y,
+  .dc-beam-x {
+    animation: none !important;
+    opacity: 0.8;
+    transform: none;
+  }
+  .dc-cross-glow {
+    animation: none !important;
+    opacity: 0.8;
+    transform: translate(-50%, -50%);
+  }
+}

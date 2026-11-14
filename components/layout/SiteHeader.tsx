@@ -26,7 +26,7 @@ export default function SiteHeader() {
           : "bg-transparent"
       }`}
     >
-      <div className="max-w-[1648px] mx-auto px-6 lg:px-10 xl:px-14 flex items-center justify-between h-[72px] lg:h-[80px]">
+      <div className="max-w-[1648px] mx-auto px-6 lg:px-10 xl:px-14 flex items-center justify-between h-[76px] lg:h-[88px]">
         {/* Logo */}
         <BrandLogo size="sm" />
 

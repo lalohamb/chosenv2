@@ -35,7 +35,7 @@ export default function SiteFooter() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-10">
           {/* Brand */}
           <div>
-            <BrandLogo size="sm" />
+            <BrandLogo size="md" />
             <p
               className="mt-4 text-[0.8rem] leading-relaxed max-w-xs"
               style={{ fontFamily: "var(--font-montserrat)", color: "rgba(217,202,184,0.7)" }}
