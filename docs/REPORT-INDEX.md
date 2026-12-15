@@ -1,0 +1,45 @@
+# REPORT INDEX
+Status: DRAFT — pending Product Owner acceptance
+Baseline SHA: 97cfac7cdac38a7216f92f5355ebb6da722ed982
+Branch: governance/onboarding
+
+Rules:
+- A phase is not closed until its row is complete with actual commit SHA and PO acceptance.
+- This index does not replace phase reports — it maps to them.
+- Never invent a commit hash or acceptance status.
+- Pending reports and approval must remain explicit.
+
+---
+
+## M0 — Governance Foundation
+
+| Phase | Report | Commit | Status | PO Accepted |
+|---|---|---|---|---|
+| M0 Governance Onboarding | docs/reports/PHASE-M0-GOVERNANCE.md | PENDING | INCOMPLETE | PENDING |
+
+---
+
+## M1 — Security + Data Integrity + Email Wiring
+*(not yet authorized)*
+
+| Phase | Report | Commit | Status | PO Accepted |
+|---|---|---|---|---|
+| M1 | TBD | PENDING | NOT STARTED | PENDING |
+
+---
+
+## M2 — Database + Persistence + Admin Foundation
+*(not yet authorized)*
+
+| Phase | Report | Commit | Status | PO Accepted |
+|---|---|---|---|---|
+| M2 | TBD | PENDING | NOT STARTED | PENDING |
+
+---
+
+## M3 — SEO / GEO Foundation
+*(not yet authorized)*
+
+| Phase | Report | Commit | Status | PO Accepted |
+|---|---|---|---|---|
+| M3 | TBD | PENDING | NOT STARTED | PENDING |
