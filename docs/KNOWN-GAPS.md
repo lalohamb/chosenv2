@@ -29,9 +29,9 @@ Gaps are confirmed violations or risks with supporting evidence, not architectur
 | GAP-015 | No analytics integration | LOW | OPEN | M3 | BUSINESS-CHARTER |
 | GAP-016 | NEXT_PUBLIC_SITE_URL is localhost | HIGH | OPEN | M1 | ARCHITECTURE-CONTRACT |
 | GAP-017 | @stripe/stripe-js installed but unused | LOW | RESOLVED | M1A | API-CONTRACTS |
-| GAP-018 | No sitemap.xml or robots.txt | MEDIUM | OPEN | M3 | SEO-STRATEGY |
-| GAP-019 | No structured data (JSON-LD) | LOW | OPEN | M3 | SEO-STRATEGY, GEO-STRATEGY |
-| GAP-020 | No canonical URL meta tags | LOW | OPEN | M3 | SEO-STRATEGY |
+| GAP-018 | No sitemap.xml or robots.txt | MEDIUM | RESOLVED | M3A | SEO-STRATEGY |
+| GAP-019 | No structured data (JSON-LD) | LOW | RESOLVED | M3C | SEO-STRATEGY, GEO-STRATEGY |
+| GAP-020 | No canonical URL meta tags | LOW | RESOLVED | M3C | SEO-STRATEGY |
 | GAP-021 | Teaching page is placeholder only | LOW | OPEN | Deferred | PRODUCT-REQUIREMENTS |
 | GAP-022 | No admin interface exists | HIGH | RESOLVED | M1C | PRODUCT-REQUIREMENTS |
 | GAP-023 | No database — all data is static files | CRITICAL | RESOLVED | M1B | ARCHITECTURE-CONTRACT |

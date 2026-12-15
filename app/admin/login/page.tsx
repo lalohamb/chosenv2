@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/client";
+
+export const metadata: Metadata = {
+  title: "Admin Login",
+  robots: { index: false, follow: false },
+};
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState("");

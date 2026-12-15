@@ -25,14 +25,33 @@ const greatVibes = Great_Vibes({
 });
 
 export const metadata: Metadata = {
-  title: "Definitely-Chosen Ministries | Minister LaTonya Taylor",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://definitely-chosen.com"),
+  title: {
+    default: "Definitely-Chosen Ministries | Minister LaTonya Taylor",
+    template: "%s | Definitely-Chosen Ministries",
+  },
   description:
-    "Discover Definitely-Chosen Ministries with Minister LaTonya Taylor. A ministry of identity, restoration, and Kingdom activation, equipping believers to walk fully in their God-given purpose.",
+    "Definitely-Chosen Ministries with Minister LaTonya Taylor — a ministry of identity, restoration, and Kingdom activation, equipping believers to walk fully in their God-given purpose.",
+  keywords: ["Definitely Chosen Ministries", "Minister LaTonya Taylor", "Christian ministry", "prayer shawl", "anointed products", "Chicago ministry", "Kingdom activation"],
+  authors: [{ name: "Minister LaTonya Taylor" }],
+  creator: "Definitely-Chosen Ministries LLC",
   openGraph: {
+    siteName: "Definitely-Chosen Ministries",
     title: "Definitely-Chosen Ministries | Minister LaTonya Taylor",
     description:
       "A ministry of identity, restoration, and Kingdom activation, equipping believers to walk fully in their God-given purpose.",
     type: "website",
+    locale: "en_US",
+    url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://definitely-chosen.com",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Definitely-Chosen Ministries | Minister LaTonya Taylor",
+    description: "A ministry of identity, restoration, and Kingdom activation.",
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 

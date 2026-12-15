@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/ui/SiteFooter";
 import PageShell from "@/components/ui/PageShell";
 import SectionHeading from "@/components/ui/SectionHeading";
 import NewsletterSignup from "@/components/ui/NewsletterSignup";
+
+export const metadata: Metadata = {
+  title: "Teaching",
+  description: "Biblical teaching on identity, purpose, and Kingdom activation from Minister LaTonya Taylor. Content coming soon.",
+  alternates: { canonical: "/teaching" },
+  openGraph: { url: "/teaching" },
+};
 
 export default function TeachingPage() {
   return (

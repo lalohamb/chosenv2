@@ -7,6 +7,13 @@ import SiteFooter from "@/components/ui/SiteFooter";
 import PageShell from "@/components/ui/PageShell";
 import SectionHeading from "@/components/ui/SectionHeading";
 
+export const metadata = {
+  title: "Contact Us",
+  description: "Contact Definitely-Chosen Ministries — reach out for prayer, orders, speaking engagements, or greeting card requests.",
+  alternates: { canonical: "/contact" },
+  openGraph: { url: "/contact" },
+};
+
 const inputStyle = {
   background: "rgba(255,255,255,0.05)",
   border: "1.5px solid rgba(197,138,50,0.3)",

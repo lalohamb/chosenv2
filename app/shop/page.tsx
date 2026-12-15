@@ -7,9 +7,11 @@ import NewsletterSignup from "@/components/ui/NewsletterSignup";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Shop — Definitely-Chosen Ministries",
+  title: "Shop — Anointed Products",
   description:
-    "Custom prayer-covered apparel, prayer shawls, anointed oil, books, and digital prayer downloads from Definitely-Chosen Ministries.",
+    "Custom prayer-covered apparel, prayer shawls, anointed oil, books, and digital prayer downloads from Definitely-Chosen Ministries. Every product is prayed over.",
+  alternates: { canonical: "/shop" },
+  openGraph: { url: "/shop" },
 };
 
 export default function ShopPage() {

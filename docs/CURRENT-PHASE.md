@@ -1,75 +1,66 @@
 # CURRENT PHASE
-Phase ID/title: M2 — Database + Persistence + Admin Foundation
+Phase ID/title: M3 — SEO / GEO Foundation
 Status: IN PROGRESS
-Owner authorization reference and date: PO authorized M2 2025-07-15
+Owner authorization reference and date: PO authorized M3 2025-07-15
 Roadmap revision: DEVELOPMENT-ROADMAP.md (approved 2025-07-15)
-Starting branch/SHA: governance/onboarding / 56e64c3
+Starting branch/SHA: governance/onboarding / 3bca5de
 
 ---
 
 ## Scope
-Objective: Make the operator self-sufficient — products and events manageable without code deploys. Persist cart across sessions. Wire stripePriceId to real Stripe prices. Add customNote UI for apparel orders.
+Objective: Ensure the site is correctly indexed by search engines and AI crawlers. Add sitemap, robots.txt, canonical URLs, complete per-page metadata, and JSON-LD structured data on all public pages.
 
-Requirement IDs: FR-002, FR-004, FR-011, FR-015
-Gap IDs: GAP-004, GAP-008, GAP-012, GAP-013
-Architecture invariants: All DB writes via service role only; RLS enforced; no client-side secrets; admin routes protected by middleware
+Requirement IDs: NFR-007, NFR-008, NFR-009, NFR-010
+Gap IDs: GAP-018, GAP-019, GAP-020
+Architecture invariants: No UI changes; metadata only; /admin/* must be noindex; /api/* must be excluded from sitemap and robots
 Allowed files:
-- app/(admin)/admin/page.tsx (extend stub dashboard)
-- app/(admin)/products/page.tsx (new)
-- app/(admin)/events/page.tsx (new)
-- app/(admin)/orders/page.tsx (new)
-- app/(admin)/registrations/page.tsx (new)
-- app/(admin)/cards/page.tsx (new)
-- app/(admin)/subscribers/page.tsx (new)
-- app/api/admin/products/route.ts (new)
-- app/api/admin/events/route.ts (new)
-- components/shop/ShopClient.tsx (add customNote UI)
-- lib/cart/ (new — cart persistence via localStorage)
-- supabase/migrations/ (new migration for products/events tables if seeding)
-- package.json
-Exclusions: No UI redesign; no new public pages; no SEO changes; no Stripe live keys; no payment flow changes
-SEO/GEO impact: None — admin routes are noindex (middleware will add header)
-STOP conditions: Change to files outside allowed list; destructive migration on existing M1B tables; live Stripe transaction; deployment without authorization
+- app/sitemap.ts (new)
+- app/robots.ts (new)
+- app/layout.tsx (metadataBase + global OG defaults)
+- app/page.tsx (metadata + JSON-LD)
+- app/about/page.tsx (metadata + JSON-LD)
+- app/contact/page.tsx (metadata)
+- app/events/page.tsx (metadata + JSON-LD)
+- app/ministry/page.tsx (metadata + JSON-LD)
+- app/resources/page.tsx (metadata + JSON-LD)
+- app/shop/page.tsx (metadata + JSON-LD)
+- app/shop/success/page.tsx (noindex)
+- app/teaching/page.tsx (metadata)
+- app/admin/login/page.tsx (noindex)
+Exclusions: No UI changes; no new pages; no analytics scripts; no Google Calendar
+STOP conditions: Any UI change; any file outside allowed list
 
 ---
 
 ## Implementation Steps
 
-### M2A — Admin dashboard views (COMPLETE)
-1. -> Extend app/(admin)/layout.tsx — sidebar nav, auth check
-2. -> app/(admin)/admin/page.tsx — counts dashboard with links
-3. -> app/(admin)/orders/page.tsx — orders + order_items table
-4. -> app/(admin)/registrations/page.tsx — event registrations table
-5. -> app/(admin)/cards/page.tsx — card requests table
-6. -> app/(admin)/subscribers/page.tsx — newsletter subscribers table
+### M3A — robots.txt + sitemap (COMPLETE)
+1. -> app/robots.ts — disallow /admin, /api/, /shop/success
+2. -> app/sitemap.ts — 8 public routes with priority + changeFrequency
 
-### M2B — Cart persistence (COMPLETE)
-7. -> lib/cart/useCart.ts — localStorage-backed cart hook
-8. -> components/shop/ShopClient.tsx — uses useCart hook
+### M3B — metadataBase + global defaults (COMPLETE)
+3. -> app/layout.tsx — metadataBase, title template, keywords, twitter card, OG defaults
 
-### M2C — customNote UI (COMPLETE)
-9. -> customNote textarea added to ProductCard for customizable products
-10. -> customNote displayed in CartDrawer and passed through checkout
-
-### M2D — stripePriceId decision (COMPLETE)
-11. -> Documented in BUSINESS-DECISIONS.md as BD-021: continue using price_data; real Stripe Price IDs deferred to M7
-
-### M2E — Admin product/event management (COMPLETE)
-12. -> supabase/migrations/20250715000001_m2e_products_events.sql — products + events tables + seed data applied
-13. -> app/(admin)/products/page.tsx — inline price/active editing
-14. -> app/(admin)/events/page.tsx — inline date/capacity/price/active editing
-15. -> app/api/admin/products/route.ts — GET + PATCH (auth-gated)
-16. -> app/api/admin/events/route.ts — GET + PATCH (auth-gated)
-17. -> app/(admin)/layout.tsx — Products + Events added to nav
+### M3C — per-page metadata + JSON-LD (COMPLETE)
+4. -> app/page.tsx — metadata + Organization + WebSite JSON-LD
+5. -> app/about/page.tsx — metadata + Person JSON-LD
+6. -> app/contact/page.tsx — metadata + canonical
+7. -> app/events/page.tsx — metadata + Event JSON-LD array
+8. -> app/ministry/page.tsx — metadata + LocalBusiness JSON-LD
+9. -> app/resources/page.tsx — metadata + ItemList JSON-LD
+10. -> app/shop/page.tsx — metadata + canonical
+11. -> app/shop/success/page.tsx — noindex
+12. -> app/teaching/page.tsx — metadata + canonical
+13. -> app/admin/login/page.tsx — noindex
 
 ---
 
 ## Recovery Checkpoint
-Last verified step: M2E step 17 complete — M2 COMPLETE
-Changed files: supabase/migrations/20250715000001_m2e_products_events.sql, app/(admin)/products/page.tsx, app/(admin)/events/page.tsx, app/api/admin/products/route.ts, app/api/admin/events/route.ts, app/(admin)/layout.tsx, docs/BUSINESS-DECISIONS.md
-Last command/results: supabase db push SUCCESS; tsc --noEmit exit 0
-Remaining steps: None. M2 complete. M3 pending PO authorization.
+Last verified step: M3C step 13 complete — M3 COMPLETE
+Changed files: app/robots.ts, app/sitemap.ts, app/layout.tsx, app/page.tsx, app/about/page.tsx, app/contact/page.tsx, app/events/page.tsx, app/ministry/page.tsx, app/resources/page.tsx, app/shop/page.tsx, app/shop/success/page.tsx, app/teaching/page.tsx, app/admin/login/page.tsx
+Last command/results: tsc --noEmit — exit 0
+Remaining steps: None. M3 complete. M4 pending PO authorization.
 Blockers: None
-Next safe action: M2 closeout → authorize M3
-Report path: docs/reports/PHASE-M2-REPORT.md (pending)
+Next safe action: M3 closeout → authorize M4
+Report path: docs/reports/PHASE-M3-REPORT.md (pending)
 Last updated: 2025-07-15

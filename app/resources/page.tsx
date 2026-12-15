@@ -9,18 +9,38 @@ import { products } from "@/data/products";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Resources — Definitely-Chosen Ministries",
-  description: "Books and prayer CD digital downloads from Minister LaTonya Taylor.",
+  title: "Resources — Books & Prayer Downloads",
+  description:
+    "Books and downloadable prayer audio from Minister LaTonya Taylor — covering health, finances, identity, and purpose.",
+  alternates: { canonical: "/resources" },
+  openGraph: { url: "/resources" },
 };
 
 export default function ResourcesPage() {
   const books = products.filter((p) => p.category === "book");
   const digitalDownloads = products.filter((p) => p.category === "digital");
 
+  const itemListJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Books and Prayer Downloads — Definitely-Chosen Ministries",
+    itemListElement: [...books, ...digitalDownloads].map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": p.category === "book" ? "Book" : "Product",
+        name: p.name,
+        description: p.description,
+        offers: { "@type": "Offer", price: p.price, priceCurrency: "USD", availability: "https://schema.org/InStock" },
+      },
+    })),
+  };
+
   return (
     <>
       <SiteHeader />
       <PageShell>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
         <div className="max-w-[1200px] mx-auto px-6 lg:px-14 py-16">
 
           {/* Books Section */}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import type { Metadata } from "next";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/ui/SiteFooter";
 import PageShell from "@/components/ui/PageShell";
@@ -53,6 +54,25 @@ const labelStyle: React.CSSProperties = {
   fontWeight: 500,
 };
 
+export const metadata: Metadata = {
+  title: "The Ministry",
+  description:
+    "Definitely-Chosen Ministries offers prayer ministry, speaking engagements, custom greeting cards, prayer shawls, altar working, and teaching with Minister LaTonya Taylor.",
+  alternates: { canonical: "/ministry" },
+  openGraph: { url: "/ministry" },
+};
+
+const serviceJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: "Definitely-Chosen Ministries",
+  description: "Prayer ministry, speaking engagements, custom greeting cards, prayer shawls, and Kingdom activation.",
+  url: "https://definitely-chosen.com/ministry",
+  telephone: "+1-815-579-0015",
+  address: { "@type": "PostalAddress", addressLocality: "Chicago", addressRegion: "IL", addressCountry: "US" },
+  priceRange: "$",
+};
+
 export default function MinistryPage() {
   const [form, setForm] = useState<CardForm>(emptyCardForm);
   const [submitted, setSubmitted] = useState(false);
@@ -97,7 +117,7 @@ export default function MinistryPage() {
     <>
       <SiteHeader />
       <PageShell>
-
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
         {/* Hero banner */}
         <div
           className="relative py-20 px-6 lg:px-14 overflow-hidden"

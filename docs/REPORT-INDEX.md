@@ -28,11 +28,19 @@ Rules:
 ---
 
 ## M2 — Database + Persistence + Admin Foundation
+
+| Phase | Report | Commit | Status | PO Accepted |
+|---|---|---|---|---|
+| M2 | docs/reports/PHASE-M2-REPORT.md | 3bca5de | COMPLETE | YES — PO authorized 2025-07-15 |
+
+---
+
+## M3 — SEO / GEO Foundation
 *(authorized 2025-07-15 — IN PROGRESS)*
 
 | Phase | Report | Commit | Status | PO Accepted |
 |---|---|---|---|---|
-| M2 | TBD | PENDING | IN PROGRESS | PENDING |
+| M3 | TBD | PENDING | IN PROGRESS | PENDING |
 
 ---
 

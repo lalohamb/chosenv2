@@ -6,8 +6,24 @@ import NewsletterSignup from "@/components/ui/NewsletterSignup";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About — Definitely-Chosen Ministries",
-  description: "Learn about Minister LaTonya Taylor and the story behind Definitely-Chosen Ministries.",
+  title: "About Minister LaTonya Taylor",
+  description:
+    "Learn about Minister LaTonya Taylor, founder of Definitely-Chosen Ministries — speaker, author, altar worker, and prayer minister based in the Chicago area.",
+  alternates: { canonical: "/about" },
+  openGraph: { url: "/about" },
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "LaTonya Taylor",
+  jobTitle: "Minister",
+  worksFor: { "@type": "Organization", name: "Definitely-Chosen Ministries" },
+  address: { "@type": "PostalAddress", addressLocality: "Chicago", addressRegion: "IL", addressCountry: "US" },
+  sameAs: [
+    "https://www.instagram.com/definitelychosen",
+    "https://www.facebook.com/definitelychosen",
+  ],
 };
 
 export default function AboutPage() {
@@ -15,6 +31,7 @@ export default function AboutPage() {
     <>
       <SiteHeader />
       <PageShell>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
         <div className="max-w-[1100px] mx-auto px-6 lg:px-14 py-16">
           <SectionHeading
             eyebrow="The Minister"
