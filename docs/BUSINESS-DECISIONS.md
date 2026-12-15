@@ -132,6 +132,11 @@ Answer: Coolify (self-hosted PaaS). Production domain: definitely-chosen.com. NE
 
 ---
 
-## Next Question for Owner
+## BD-021 — Stripe Price ID Strategy (GAP-008)
+Question: Should the checkout use Stripe Price IDs (pre-created in Stripe dashboard) or dynamic price_data?
+Why it matters: Stripe Price IDs require each product to be created in the Stripe dashboard first. price_data is dynamic and requires no Stripe setup per product.
+Blocks: M2D
+Status: ANSWERED — 2025-07-15
+Answer: Continue using price_data (dynamic pricing) in /api/checkout. The stripePriceId field in data/products.ts contains placeholder slugs, not real Stripe IDs. Real Stripe Price IDs will be created when the owner sets up live Stripe products in M7 (production readiness). GAP-008 deferred to M7.
 
 BD-001 and BD-020 answered 2025-07-15. Next unanswered question blocking M1: BD-016 (official business email address for the contact page).

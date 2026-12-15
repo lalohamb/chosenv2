@@ -51,25 +51,25 @@ STOP conditions: Change to files outside allowed list; destructive migration on 
 9. -> customNote textarea added to ProductCard for customizable products
 10. -> customNote displayed in CartDrawer and passed through checkout
 
-### M2D — stripePriceId wiring (GAP-008)
-10. Evaluate whether to use Stripe Price IDs or continue with price_data
-11. Document decision in BUSINESS-DECISIONS.md
+### M2D — stripePriceId decision (COMPLETE)
+11. -> Documented in BUSINESS-DECISIONS.md as BD-021: continue using price_data; real Stripe Price IDs deferred to M7
 
-### M2E — Admin product/event management (GAP-013 partial)
-12. Seed products and events into Supabase (new migration)
-13. app/(admin)/products/page.tsx — view/edit products
-14. app/(admin)/events/page.tsx — view/edit events
-15. app/api/admin/products/route.ts — CRUD API (service role)
-16. app/api/admin/events/route.ts — CRUD API (service role)
+### M2E — Admin product/event management (COMPLETE)
+12. -> supabase/migrations/20250715000001_m2e_products_events.sql — products + events tables + seed data applied
+13. -> app/(admin)/products/page.tsx — inline price/active editing
+14. -> app/(admin)/events/page.tsx — inline date/capacity/price/active editing
+15. -> app/api/admin/products/route.ts — GET + PATCH (auth-gated)
+16. -> app/api/admin/events/route.ts — GET + PATCH (auth-gated)
+17. -> app/(admin)/layout.tsx — Products + Events added to nav
 
 ---
 
 ## Recovery Checkpoint
-Last verified step: M2C step 10 complete
-Changed files: app/(admin)/layout.tsx, app/(admin)/admin/page.tsx, app/(admin)/orders/page.tsx, app/(admin)/registrations/page.tsx, app/(admin)/cards/page.tsx, app/(admin)/subscribers/page.tsx, lib/cart/useCart.ts, components/shop/ShopClient.tsx
-Last command/results: tsc --noEmit — exit 0
-Remaining steps: M2D (stripePriceId decision), M2E (product/event management)
+Last verified step: M2E step 17 complete — M2 COMPLETE
+Changed files: supabase/migrations/20250715000001_m2e_products_events.sql, app/(admin)/products/page.tsx, app/(admin)/events/page.tsx, app/api/admin/products/route.ts, app/api/admin/events/route.ts, app/(admin)/layout.tsx, docs/BUSINESS-DECISIONS.md
+Last command/results: supabase db push SUCCESS; tsc --noEmit exit 0
+Remaining steps: None. M2 complete. M3 pending PO authorization.
 Blockers: None
-Next safe action: M2D — document stripePriceId decision, then M2E admin CRUD
+Next safe action: M2 closeout → authorize M3
 Report path: docs/reports/PHASE-M2-REPORT.md (pending)
 Last updated: 2025-07-15

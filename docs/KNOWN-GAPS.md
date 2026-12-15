@@ -19,7 +19,7 @@ Gaps are confirmed violations or risks with supporting evidence, not architectur
 | GAP-005 | All forms discard data — no backend | CRITICAL | RESOLVED | M1D | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
 | GAP-006 | Webhook takes no fulfillment action | CRITICAL | RESOLVED | M1D | ARCHITECTURE-CONTRACT, API-CONTRACTS |
 | GAP-007 | Live API keys in .env.local unused | HIGH | RESOLVED | M1D | ARCHITECTURE-CONTRACT |
-| GAP-008 | stripePriceId defined but never used | LOW | OPEN | M2 | DOMAIN-MODEL, API-CONTRACTS |
+| GAP-008 | stripePriceId defined but never used | LOW | DEFERRED | M7 | DOMAIN-MODEL, API-CONTRACTS |
 | GAP-009 | customerEmail not sent to Stripe checkout | MEDIUM | RESOLVED | M1D | API-CONTRACTS |
 | GAP-010 | No server-side price validation on /api/checkout | CRITICAL | RESOLVED | M1A | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
 | GAP-011 | No rate limiting on /api/checkout | HIGH | RESOLVED | M1A | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
