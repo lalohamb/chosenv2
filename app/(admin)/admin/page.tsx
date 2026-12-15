@@ -5,11 +5,14 @@ export default async function AdminDashboard() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  const [orders, registrations, cards, subscribers] = await Promise.all([
+  const [orders, registrations, cards, subscribers, prayer, speaking, testimonials] = await Promise.all([
     adminClient.from("orders").select("id", { count: "exact", head: true }),
     adminClient.from("event_registrations").select("id", { count: "exact", head: true }),
     adminClient.from("card_orders").select("id", { count: "exact", head: true }),
     adminClient.from("newsletter_subscribers").select("id", { count: "exact", head: true }),
+    adminClient.from("prayer_requests").select("id", { count: "exact", head: true }),
+    adminClient.from("speaking_inquiries").select("id", { count: "exact", head: true }),
+    adminClient.from("testimonials").select("id", { count: "exact", head: true }).eq("approved", false),
   ]);
 
   const stats = [
@@ -17,6 +20,9 @@ export default async function AdminDashboard() {
     { label: "Registrations", count: registrations.count ?? 0, href: "/admin/registrations" },
     { label: "Card Requests", count: cards.count ?? 0, href: "/admin/cards" },
     { label: "Subscribers", count: subscribers.count ?? 0, href: "/admin/subscribers" },
+    { label: "Prayer Requests", count: prayer.count ?? 0, href: "/admin/prayer" },
+    { label: "Speaking Inquiries", count: speaking.count ?? 0, href: "/admin/speaking" },
+    { label: "Testimonials (pending)", count: testimonials.count ?? 0, href: "/admin/testimonials" },
   ];
 
   return (

@@ -52,10 +52,25 @@ export default function ContactPage() {
     setSubmitting(true);
     setError("");
     try {
-      const res = await fetch("/api/contact", {
+      // Route prayer requests and speaking inquiries to dedicated endpoints
+      const endpoint =
+        form.subject === "Prayer Request"
+          ? "/api/prayer"
+          : form.subject === "Book a Speaking Engagement"
+          ? "/api/speaking"
+          : "/api/contact";
+
+      const payload =
+        form.subject === "Prayer Request"
+          ? { name: form.name, email: form.email, phone: form.phone, request: form.message }
+          : form.subject === "Book a Speaking Engagement"
+          ? { name: form.name, email: form.email, phone: form.phone, message: form.message }
+          : form;
+
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error("Submission failed");
       setSubmitted(true);

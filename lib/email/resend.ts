@@ -114,6 +114,51 @@ export async function sendOrderConfirmation(data: {
   ]);
 }
 
+export async function sendPrayerRequestNotification(data: {
+  name: string;
+  email: string;
+  phone?: string;
+  request: string;
+}) {
+  const resend = getResend();
+  await resend.emails.send({
+    from: FROM,
+    to: OPERATOR,
+    replyTo: data.email,
+    subject: `Prayer Request — ${data.name}`,
+    text: `Name: ${data.name}\nEmail: ${data.email}\nPhone: ${data.phone || "\u2014"}\n\nRequest:\n${data.request}\n\n[CONFIDENTIAL — do not share without consent]`,
+  });
+}
+
+export async function sendSpeakingInquiryNotification(data: {
+  name: string;
+  email: string;
+  phone?: string;
+  organization?: string;
+  eventType?: string;
+  eventDate?: string;
+  location?: string;
+  audienceSize?: string;
+  message: string;
+}) {
+  const resend = getResend();
+  await Promise.all([
+    resend.emails.send({
+      from: FROM,
+      to: OPERATOR,
+      replyTo: data.email,
+      subject: `Speaking Inquiry — ${data.name}${data.organization ? ` / ${data.organization}` : ""}`,
+      text: `Name: ${data.name}\nEmail: ${data.email}\nPhone: ${data.phone || "\u2014"}\nOrganization: ${data.organization || "\u2014"}\nEvent Type: ${data.eventType || "\u2014"}\nEvent Date: ${data.eventDate || "\u2014"}\nLocation: ${data.location || "\u2014"}\nAudience Size: ${data.audienceSize || "\u2014"}\n\nMessage:\n${data.message}`,
+    }),
+    resend.emails.send({
+      from: FROM,
+      to: data.email,
+      subject: "Speaking Inquiry Received — Definitely-Chosen Ministries",
+      text: `Hi ${data.name},\n\nThank you for your interest in booking Minister LaTonya Taylor. Your inquiry has been received and she will be in touch within 3\u20135 business days to discuss availability.\n\n\u2014 Definitely-Chosen Ministries`,
+    }),
+  ]);
+}
+
 export async function sendDigitalDownloadEmail(data: {
   customerEmail: string;
   items: { name: string; downloadUrl: string }[];

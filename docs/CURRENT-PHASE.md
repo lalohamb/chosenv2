@@ -1,66 +1,68 @@
 # CURRENT PHASE
-Phase ID/title: M3 — SEO / GEO Foundation
+Phase ID/title: M4 — Ministry Operations
 Status: IN PROGRESS
-Owner authorization reference and date: PO authorized M3 2025-07-15
+Owner authorization reference and date: PO authorized M4 2025-07-15
 Roadmap revision: DEVELOPMENT-ROADMAP.md (approved 2025-07-15)
-Starting branch/SHA: governance/onboarding / 3bca5de
+Starting branch/SHA: governance/onboarding / c50452c
 
 ---
 
 ## Scope
-Objective: Ensure the site is correctly indexed by search engines and AI crawlers. Add sitemap, robots.txt, canonical URLs, complete per-page metadata, and JSON-LD structured data on all public pages.
+Objective: Wire ministry-specific workflows — prayer requests, speaking inquiries, and testimonials — to real backends with operator notification and admin visibility.
 
-Requirement IDs: NFR-007, NFR-008, NFR-009, NFR-010
-Gap IDs: GAP-018, GAP-019, GAP-020
-Architecture invariants: No UI changes; metadata only; /admin/* must be noindex; /api/* must be excluded from sitemap and robots
+Requirement IDs: FR-013
+Gap IDs: none new — extends M1 form infrastructure
+Architecture invariants: All DB writes via service role; RLS enforced; prayer requests confidential by default (BD-011 assumption)
 Allowed files:
-- app/sitemap.ts (new)
-- app/robots.ts (new)
-- app/layout.tsx (metadataBase + global OG defaults)
-- app/page.tsx (metadata + JSON-LD)
-- app/about/page.tsx (metadata + JSON-LD)
-- app/contact/page.tsx (metadata)
-- app/events/page.tsx (metadata + JSON-LD)
-- app/ministry/page.tsx (metadata + JSON-LD)
-- app/resources/page.tsx (metadata + JSON-LD)
-- app/shop/page.tsx (metadata + JSON-LD)
-- app/shop/success/page.tsx (noindex)
-- app/teaching/page.tsx (metadata)
-- app/admin/login/page.tsx (noindex)
-Exclusions: No UI changes; no new pages; no analytics scripts; no Google Calendar
-STOP conditions: Any UI change; any file outside allowed list
+- supabase/migrations/ (new migration)
+- app/api/prayer/route.ts (new)
+- app/api/speaking/route.ts (new)
+- app/api/testimonials/route.ts (new)
+- app/(admin)/admin/prayer/page.tsx (new)
+- app/(admin)/admin/speaking/page.tsx (new)
+- app/(admin)/admin/testimonials/page.tsx (new)
+- app/(admin)/admin/layout.tsx (add nav links)
+- lib/email/resend.ts (add prayer + speaking email functions)
+- app/contact/page.tsx (route prayer/speaking subjects to dedicated APIs)
+Exclusions: No UI redesign; no public prayer wall (BD-011 unanswered — confidential by default); no payment for speaking
+STOP conditions: Any file outside allowed list; public prayer wall without BD-011 answer
 
 ---
 
 ## Implementation Steps
 
-### M3A — robots.txt + sitemap (COMPLETE)
-1. -> app/robots.ts — disallow /admin, /api/, /shop/success
-2. -> app/sitemap.ts — 8 public routes with priority + changeFrequency
+### M4A — DB migration (COMPLETE)
+1. -> supabase/migrations/20250715000002_m4a_ministry_operations.sql
+   Tables: prayer_requests, speaking_inquiries, testimonials + RLS
+   Seeded: 6 existing testimonials as approved
 
-### M3B — metadataBase + global defaults (COMPLETE)
-3. -> app/layout.tsx — metadataBase, title template, keywords, twitter card, OG defaults
+### M4B — API routes (COMPLETE)
+2. -> app/api/prayer/route.ts
+3. -> app/api/speaking/route.ts
+4. -> app/api/testimonials/route.ts
+5. -> app/api/admin/testimonials/route.ts (GET + PATCH approve/revoke)
 
-### M3C — per-page metadata + JSON-LD (COMPLETE)
-4. -> app/page.tsx — metadata + Organization + WebSite JSON-LD
-5. -> app/about/page.tsx — metadata + Person JSON-LD
-6. -> app/contact/page.tsx — metadata + canonical
-7. -> app/events/page.tsx — metadata + Event JSON-LD array
-8. -> app/ministry/page.tsx — metadata + LocalBusiness JSON-LD
-9. -> app/resources/page.tsx — metadata + ItemList JSON-LD
-10. -> app/shop/page.tsx — metadata + canonical
-11. -> app/shop/success/page.tsx — noindex
-12. -> app/teaching/page.tsx — metadata + canonical
-13. -> app/admin/login/page.tsx — noindex
+### M4C — Email functions (COMPLETE)
+6. -> lib/email/resend.ts: sendPrayerRequestNotification, sendSpeakingInquiryNotification
+
+### M4D — Contact form subject routing (COMPLETE)
+7. -> app/contact/page.tsx: Prayer Request → /api/prayer, Speaking → /api/speaking
+
+### M4E — Admin views (COMPLETE)
+8. -> app/(admin)/admin/prayer/page.tsx
+9. -> app/(admin)/admin/speaking/page.tsx
+10. -> app/(admin)/admin/testimonials/page.tsx (approve/revoke toggle)
+11. -> app/(admin)/admin/layout.tsx: Prayer, Speaking, Testimonials added to nav
+12. -> app/(admin)/admin/page.tsx: 3 new counts on dashboard
 
 ---
 
 ## Recovery Checkpoint
-Last verified step: M3C step 13 complete — M3 COMPLETE
-Changed files: app/robots.ts, app/sitemap.ts, app/layout.tsx, app/page.tsx, app/about/page.tsx, app/contact/page.tsx, app/events/page.tsx, app/ministry/page.tsx, app/resources/page.tsx, app/shop/page.tsx, app/shop/success/page.tsx, app/teaching/page.tsx, app/admin/login/page.tsx
+Last verified step: M4E step 12 complete — M4 COMPLETE
+Changed files: supabase/migrations/20250715000002_m4a_ministry_operations.sql, app/api/prayer/route.ts, app/api/speaking/route.ts, app/api/testimonials/route.ts, app/api/admin/testimonials/route.ts, lib/email/resend.ts, app/contact/page.tsx, app/(admin)/admin/prayer/page.tsx, app/(admin)/admin/speaking/page.tsx, app/(admin)/admin/testimonials/page.tsx, app/(admin)/admin/layout.tsx, app/(admin)/admin/page.tsx
 Last command/results: tsc --noEmit — exit 0
-Remaining steps: None. M3 complete. M4 pending PO authorization.
+Remaining steps: None. M4 complete. M5 pending PO authorization.
 Blockers: None
-Next safe action: M3 closeout → authorize M4
-Report path: docs/reports/PHASE-M3-REPORT.md (pending)
+Next safe action: M4 closeout → authorize M5
+Report path: docs/reports/PHASE-M4-REPORT.md (pending)
 Last updated: 2025-07-15

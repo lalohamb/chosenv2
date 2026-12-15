@@ -10,6 +10,9 @@ const nav = [
   { href: "/admin/subscribers", label: "Subscribers" },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/events", label: "Events" },
+  { href: "/admin/prayer", label: "Prayer Requests" },
+  { href: "/admin/speaking", label: "Speaking" },
+  { href: "/admin/testimonials", label: "Testimonials" },
 ];
 
 const shell: React.CSSProperties = {

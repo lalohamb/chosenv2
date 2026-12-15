@@ -36,17 +36,16 @@ Rules:
 ---
 
 ## M3 — SEO / GEO Foundation
+
+| Phase | Report | Commit | Status | PO Accepted |
+|---|---|---|---|---|
+| M3 | docs/reports/PHASE-M3-REPORT.md | c50452c | COMPLETE | YES — PO authorized 2025-07-15 |
+
+---
+
+## M4 — Ministry Operations
 *(authorized 2025-07-15 — IN PROGRESS)*
 
 | Phase | Report | Commit | Status | PO Accepted |
 |---|---|---|---|---|
-| M3 | TBD | PENDING | IN PROGRESS | PENDING |
-
----
-
-## M3 — SEO / GEO Foundation
-*(not yet authorized)*
-
-| Phase | Report | Commit | Status | PO Accepted |
-|---|---|---|---|---|
-| M3 | TBD | PENDING | NOT STARTED | PENDING |
+| M4 | TBD | PENDING | IN PROGRESS | PENDING |
