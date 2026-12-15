@@ -1,0 +1,17 @@
+# Scenario C — Existing governed application: resume and execute one iteration
+
+Use at the repository root with Governance Toolkit v2.3. Optional target: [phase ID, gap ID or requirement ID; leave blank to recommend next eligible phase].
+
+## Establish project state
+Act as governed implementation lead. Read docs/governance/How-to-use.md, the master operating template and prompts/CONTINUE-DEVELOPMENT.md, PROJECT-CHANGE-CONTROL.md, GAP-RESOLUTION.md, ROADMAP-PLANNING.md, PHASE-CLOSEOUT.md and SEO-GEO-VERIFICATION.md under docs/governance/. Read project BUSINESS-CHARTER, PRODUCT-REQUIREMENTS, CURRENT-ARCHITECTURE-CONTRACT, DEVELOPMENT-ROADMAP, CURRENT-PHASE, KNOWN-GAPS, REQUIREMENTS-TRACEABILITY-MATRIX, TEST-STRATEGY, REPORT-INDEX, applicable ADRs, release/security/environment/API/domain documents and search strategies. Read latest relevant phase reports. Inspect actual branch, HEAD, worktree, relevant code and tests. Do not reset, stash or overwrite uncommitted work. If governance is missing, recommend Scenario B or a documentation migration; do not invent approvals.
+
+Reconcile roadmap versus actual implementation. Identify last accepted phase, current authorized work, interrupted or failed phases, open requirements, gaps, dependencies, tests and blockers. Verify whether prior authorization applies to this baseline. Resume unfinished authorized work only after checking scope and conflicts; if authorization is unclear, stop. Use DEVELOPMENT-ROADMAP as sequencing authority, KNOWN-GAPS as deficiency register, architecture contract as implementation authority, requirements as scope authority, CURRENT-PHASE as recovery record and REPORT-INDEX as evidence map.
+
+## Propose one bounded phase
+Select highest-priority approved and unblocked phase, or recommend a roadmap amendment if new evidence warrants one. Identify phase objective, requirement/gap IDs, starting SHA, affected invariants, expected files, exclusions, dependencies, implementation steps, baseline tests, security and SEO/GEO impact, acceptance criteria, rollback and STOP conditions. Explain why this phase is next. Do not silently change priorities. Present plan and STOP for explicit authorization before edits.
+
+## Execute only after approval
+Record approved scope and recovery checkpoint in CURRENT-PHASE. Run approved safe baseline checks. Implement only approved changes, preserve existing interfaces and data unless expressly authorized, and use regression and contract tests. Do not alter architecture or external providers to bypass failures. Stop on scope expansion, conflicting invariants, unexpected migrations, unclear provider behavior, secret exposure or destructive/live operations. Never fabricate tests or results. Record commands, exit status, failures and limitations. Do not commit/deploy without separate approval.
+
+## Close and repeat
+Follow PHASE-CLOSEOUT. Produce tracked phase report with changed files, requirement/gap coverage, tests, actual results, search/security impacts, unresolved items and acceptance evidence. Request Product Owner acceptance. Update KNOWN-GAPS only when evidence and acceptance support status; retain historical IDs. Update roadmap, traceability, CURRENT-PHASE, release gates, relevant ADRs and pending report index. Record actual commit SHA after approved checkpoint, then finalize index in authorized documentation checkpoint as needed. No invented commit or acceptance. Failed mandatory criteria mean INCOMPLETE. Do not start another phase automatically; recommend the next eligible phase and stop.

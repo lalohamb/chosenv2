@@ -12,7 +12,8 @@ These decisions cannot be inferred from the codebase. Each one materially affect
 Question: What is the legal relationship between Definitely Chosen LLC and the ministry? Are they the same entity, or is the ministry a separate nonprofit?
 Why it matters: Affects financial separation, donation processing, tax handling, and whether commercial and ministry revenue can share a Stripe account.
 Blocks: M1 (financial architecture), donation feature
-Status: UNANSWERED
+Status: ANSWERED — 2025-07-15
+Answer: Same legal entity. Definitely Chosen LLC is the ministry. No nonprofit separation. Commercial and ministry revenue share the same Stripe account. Donation processing remains deferred (no separate entity to receive it).
 
 ## BD-002 — Nonprofit Status
 Question: Is the ministry a legally established nonprofit (501(c)(3) or equivalent)?
@@ -126,10 +127,11 @@ Status: UNANSWERED — current assumption is guest-only for initial release
 Question: Where is the application currently deployed or intended to be deployed? (Vercel, AWS, other?) What is the production domain?
 Why it matters: NEXT_PUBLIC_SITE_URL must be set correctly. Supabase and Stripe webhook URLs depend on the production domain.
 Blocks: M1
-Status: UNANSWERED — see GAP-016
+Status: ANSWERED — 2025-07-15
+Answer: Coolify (self-hosted PaaS). Production domain: definitely-chosen.com. NEXT_PUBLIC_SITE_URL must be set to https://definitely-chosen.com before deployment.
 
 ---
 
 ## Next Question for Owner
 
-BD-001 remains unanswered. This is the highest-priority question because it determines the financial architecture for the entire platform.
+BD-001 and BD-020 answered 2025-07-15. Next unanswered question blocking M1: BD-016 (official business email address for the contact page).
