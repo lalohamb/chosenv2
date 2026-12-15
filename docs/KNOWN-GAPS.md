@@ -14,21 +14,21 @@ Gaps are confirmed violations or risks with supporting evidence, not architectur
 |---|---|---|---|---|---|
 | GAP-001 | Event price/isFree inconsistency | MEDIUM | OPEN | Unassigned | ARCHITECTURE-CONTRACT, DOMAIN-MODEL |
 | GAP-002 | Checkout metadata silently defaults to {} | LOW | OPEN | Unassigned | ARCHITECTURE-CONTRACT, API-CONTRACTS |
-| GAP-003 | STRIPE_WEBHOOK_SECRET non-null assertion | MEDIUM | OPEN | M1 | ARCHITECTURE-CONTRACT |
+| GAP-003 | STRIPE_WEBHOOK_SECRET non-null assertion | MEDIUM | RESOLVED | M1A | ARCHITECTURE-CONTRACT |
 | GAP-004 | Cart state is ephemeral (no persistence) | MEDIUM | OPEN | M2 | ARCHITECTURE-CONTRACT, DOMAIN-MODEL |
 | GAP-005 | All forms discard data — no backend | CRITICAL | OPEN | M1 | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
 | GAP-006 | Webhook takes no fulfillment action | CRITICAL | OPEN | M1 | ARCHITECTURE-CONTRACT, API-CONTRACTS |
 | GAP-007 | Live API keys in .env.local unused | HIGH | OPEN | M1 | ARCHITECTURE-CONTRACT |
 | GAP-008 | stripePriceId defined but never used | LOW | OPEN | M2 | DOMAIN-MODEL, API-CONTRACTS |
 | GAP-009 | customerEmail not sent to Stripe checkout | MEDIUM | OPEN | M1 | API-CONTRACTS |
-| GAP-010 | No server-side price validation on /api/checkout | CRITICAL | OPEN | M1 | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
-| GAP-011 | No rate limiting on /api/checkout | HIGH | OPEN | M1 | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
+| GAP-010 | No server-side price validation on /api/checkout | CRITICAL | RESOLVED | M1A | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
+| GAP-011 | No rate limiting on /api/checkout | HIGH | RESOLVED | M1A | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
 | GAP-012 | CartItem.customNote defined but no UI | MEDIUM | OPEN | M2 | DOMAIN-MODEL, PRODUCT-REQUIREMENTS |
 | GAP-013 | Product and event IDs are slugs not UUIDs | LOW | OPEN | M2 | DOMAIN-MODEL |
-| GAP-014 | /shop absent from primary navigation | LOW | OPEN | M1 | DOMAIN-MODEL |
+| GAP-014 | /shop absent from primary navigation | LOW | RESOLVED | M1A | DOMAIN-MODEL |
 | GAP-015 | No analytics integration | LOW | OPEN | M3 | BUSINESS-CHARTER |
 | GAP-016 | NEXT_PUBLIC_SITE_URL is localhost | HIGH | OPEN | M1 | ARCHITECTURE-CONTRACT |
-| GAP-017 | @stripe/stripe-js installed but unused | LOW | OPEN | M1 | API-CONTRACTS |
+| GAP-017 | @stripe/stripe-js installed but unused | LOW | RESOLVED | M1A | API-CONTRACTS |
 | GAP-018 | No sitemap.xml or robots.txt | MEDIUM | OPEN | M3 | SEO-STRATEGY |
 | GAP-019 | No structured data (JSON-LD) | LOW | OPEN | M3 | SEO-STRATEGY, GEO-STRATEGY |
 | GAP-020 | No canonical URL meta tags | LOW | OPEN | M3 | SEO-STRATEGY |
