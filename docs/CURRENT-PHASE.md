@@ -54,9 +54,11 @@ STOP conditions: Change to files outside allowed list; destructive migration; li
 8. -> Write and apply migrations (contact_messages, event_registrations, card_orders, orders, order_items, newsletter_subscribers)
 9. -> Enable RLS on all tables (service_role policy + anon insert on newsletter_subscribers)
 
-### M1C — Auth (depends on M1B)
-10. Create app/(admin)/login/page.tsx
-11. Add middleware.ts protecting /admin/*
+### M1C — Auth (COMPLETE)
+10. -> Create app/(admin)/login/page.tsx (magic-link OTP via Supabase Auth)
+11. -> Add middleware.ts protecting /admin/* (redirect unauthenticated to /admin/login)
+12. -> Create app/api/auth/callback/route.ts (exchange code for session)
+13. -> Create app/(admin)/admin/page.tsx (stub dashboard, server-side auth check)
 
 ### M1D — Email wiring + form backends (depends on M1B; keys rotated)
 12. Install resend SDK
@@ -70,11 +72,11 @@ STOP conditions: Change to files outside allowed list; destructive migration; li
 ---
 
 ## Recovery Checkpoint
-Last verified step: M1B step 9 complete
-Changed files: lib/supabase/client.ts, lib/supabase/server.ts, lib/supabase/admin.ts, supabase/migrations/20250715000000_m1b_initial_schema.sql, package.json
-Last command/results: supabase db push — SUCCESS; tsc --noEmit — exit 0
-Remaining steps: M1C (admin login + middleware), M1D (email wiring + form backends; keys must be rotated first)
-Blockers: M1D blocked until Resend/MailerLite keys rotated
-Next safe action: Implement M1C — app/(admin)/login/page.tsx + middleware.ts
+Last verified step: M1C step 13 complete
+Changed files: middleware.ts, app/(admin)/layout.tsx, app/(admin)/login/page.tsx, app/(admin)/admin/page.tsx, app/api/auth/callback/route.ts
+Last command/results: tsc --noEmit — exit 0
+Remaining steps: M1D (email wiring + form backends; Resend/MailerLite keys must be rotated first)
+Blockers: M1D blocked until owner rotates Resend and MailerLite keys
+Next safe action: Owner rotates keys → update .env.local → begin M1D
 Report path: docs/reports/PHASE-M1-REPORT.md (pending)
 Last updated: 2025-07-15
