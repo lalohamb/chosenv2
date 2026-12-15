@@ -1,68 +1,59 @@
 # CURRENT PHASE
-Phase ID/title: M4 — Ministry Operations
+Phase ID/title: M5 — Operational Workflow Completion + Gap Fixes
 Status: IN PROGRESS
-Owner authorization reference and date: PO authorized M4 2025-07-15
+Owner authorization reference and date: PO authorized M5 2025-07-15
 Roadmap revision: DEVELOPMENT-ROADMAP.md (approved 2025-07-15)
-Starting branch/SHA: governance/onboarding / c50452c
+Starting branch/SHA: governance/onboarding / dc9b982
 
 ---
 
 ## Scope
-Objective: Wire ministry-specific workflows — prayer requests, speaking inquiries, and testimonials — to real backends with operator notification and admin visibility.
+Objective: Complete admin operational workflows (card order status, speaking inquiry status), add public testimonial submission, fix three open data bugs (GAP-001, GAP-002, GAP-024).
 
-Requirement IDs: FR-013
-Gap IDs: none new — extends M1 form infrastructure
-Architecture invariants: All DB writes via service role; RLS enforced; prayer requests confidential by default (BD-011 assumption)
+Note: M5 greeting card payment (BD-006, BD-008) deferred until owner answers fulfillment model and pricing questions.
+
+Gap IDs: GAP-001, GAP-002, GAP-024
+Architecture invariants: No UI redesign; all DB writes via service role; RLS enforced
 Allowed files:
-- supabase/migrations/ (new migration)
-- app/api/prayer/route.ts (new)
-- app/api/speaking/route.ts (new)
-- app/api/testimonials/route.ts (new)
-- app/(admin)/admin/prayer/page.tsx (new)
-- app/(admin)/admin/speaking/page.tsx (new)
-- app/(admin)/admin/testimonials/page.tsx (new)
-- app/(admin)/admin/layout.tsx (add nav links)
-- lib/email/resend.ts (add prayer + speaking email functions)
-- app/contact/page.tsx (route prayer/speaking subjects to dedicated APIs)
-Exclusions: No UI redesign; no public prayer wall (BD-011 unanswered — confidential by default); no payment for speaking
-STOP conditions: Any file outside allowed list; public prayer wall without BD-011 answer
+- app/api/admin/cards/route.ts (new — status update)
+- app/api/admin/speaking/route.ts (new — status update)
+- app/(admin)/admin/cards/page.tsx (add status toggle)
+- app/(admin)/admin/speaking/page.tsx (add status toggle)
+- components/home/TestimonialsSection.tsx (wire to DB)
+- app/api/testimonials/route.ts (already exists)
+- data/events.ts (fix GAP-001 price/isFree)
+- app/api/checkout/route.ts (fix GAP-002 metadata)
+- app/events/page.tsx (fix GAP-024 attendees string→number)
+- app/api/events/register/route.ts (already handles number)
+Exclusions: No payment for cards; no new pages; no UI redesign
+STOP conditions: Any file outside allowed list
 
 ---
 
 ## Implementation Steps
 
-### M4A — DB migration (COMPLETE)
-1. -> supabase/migrations/20250715000002_m4a_ministry_operations.sql
-   Tables: prayer_requests, speaking_inquiries, testimonials + RLS
-   Seeded: 6 existing testimonials as approved
+### M5A — Card order + speaking inquiry status workflows (COMPLETE)
+1. -> app/api/admin/cards/route.ts — GET + PATCH status
+2. -> app/api/admin/speaking/route.ts — GET + PATCH status
+3. -> app/(admin)/admin/cards/page.tsx — status dropdown (pending/in-progress/completed/delivered)
+4. -> app/(admin)/admin/speaking/page.tsx — status dropdown (new/reviewed/accepted/declined)
 
-### M4B — API routes (COMPLETE)
-2. -> app/api/prayer/route.ts
-3. -> app/api/speaking/route.ts
-4. -> app/api/testimonials/route.ts
-5. -> app/api/admin/testimonials/route.ts (GET + PATCH approve/revoke)
+### M5B — Public testimonial submission (COMPLETE)
+5. -> components/home/TestimonialsSection.tsx — "Share Your Testimony" toggle form
 
-### M4C — Email functions (COMPLETE)
-6. -> lib/email/resend.ts: sendPrayerRequestNotification, sendSpeakingInquiryNotification
-
-### M4D — Contact form subject routing (COMPLETE)
-7. -> app/contact/page.tsx: Prayer Request → /api/prayer, Speaking → /api/speaking
-
-### M4E — Admin views (COMPLETE)
-8. -> app/(admin)/admin/prayer/page.tsx
-9. -> app/(admin)/admin/speaking/page.tsx
-10. -> app/(admin)/admin/testimonials/page.tsx (approve/revoke toggle)
-11. -> app/(admin)/admin/layout.tsx: Prayer, Speaking, Testimonials added to nav
-12. -> app/(admin)/admin/page.tsx: 3 new counts on dashboard
+### M5C — Data bug fixes (COMPLETE)
+6. -> data/events.ts — GAP-001: removed price:0 from non-free event, added BD-009 comment
+7. -> app/api/checkout/route.ts — GAP-002: metadata.product_ids added to Stripe session
+8. -> app/events/page.tsx — GAP-024: attendees typed as number, cast in handleChange
 
 ---
 
 ## Recovery Checkpoint
-Last verified step: M4E step 12 complete — M4 COMPLETE
-Changed files: supabase/migrations/20250715000002_m4a_ministry_operations.sql, app/api/prayer/route.ts, app/api/speaking/route.ts, app/api/testimonials/route.ts, app/api/admin/testimonials/route.ts, lib/email/resend.ts, app/contact/page.tsx, app/(admin)/admin/prayer/page.tsx, app/(admin)/admin/speaking/page.tsx, app/(admin)/admin/testimonials/page.tsx, app/(admin)/admin/layout.tsx, app/(admin)/admin/page.tsx
+Last verified step: M5C step 8 complete — M5 COMPLETE
+Changed files: app/api/admin/cards/route.ts, app/api/admin/speaking/route.ts, app/(admin)/admin/cards/page.tsx, app/(admin)/admin/speaking/page.tsx, components/home/TestimonialsSection.tsx, data/events.ts, app/api/checkout/route.ts, app/events/page.tsx
 Last command/results: tsc --noEmit — exit 0
-Remaining steps: None. M4 complete. M5 pending PO authorization.
-Blockers: None
-Next safe action: M4 closeout → authorize M5
-Report path: docs/reports/PHASE-M4-REPORT.md (pending)
+Remaining steps: None. M5 complete. M6 pending PO authorization + BD-013, BD-014, BD-019 answers.
+Blockers: M6 blocked on BD-013 (Amazon), BD-014 (Dot Card), BD-019 (customer accounts)
+Next safe action: M5 closeout → owner answers BD-013/014/019 → authorize M6
+Report path: docs/reports/PHASE-M5-REPORT.md (pending)
 Last updated: 2025-07-15

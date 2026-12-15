@@ -44,8 +44,16 @@ Rules:
 ---
 
 ## M4 — Ministry Operations
+
+| Phase | Report | Commit | Status | PO Accepted |
+|---|---|---|---|---|
+| M4 | docs/reports/PHASE-M4-REPORT.md | dc9b982 | COMPLETE | YES — PO authorized 2025-07-15 |
+
+---
+
+## M5 — Operational Workflow Completion + Gap Fixes
 *(authorized 2025-07-15 — IN PROGRESS)*
 
 | Phase | Report | Commit | Status | PO Accepted |
 |---|---|---|---|---|
-| M4 | TBD | PENDING | IN PROGRESS | PENDING |
+| M5 | TBD | PENDING | IN PROGRESS | PENDING |

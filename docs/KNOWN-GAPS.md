@@ -12,8 +12,8 @@ Gaps are confirmed violations or risks with supporting evidence, not architectur
 
 | Gap ID | Title | Risk | Status | Phase | Documents |
 |---|---|---|---|---|---|
-| GAP-001 | Event price/isFree inconsistency | MEDIUM | OPEN | Unassigned | ARCHITECTURE-CONTRACT, DOMAIN-MODEL |
-| GAP-002 | Checkout metadata silently defaults to {} | LOW | OPEN | Unassigned | ARCHITECTURE-CONTRACT, API-CONTRACTS |
+| GAP-001 | Event price/isFree inconsistency | MEDIUM | RESOLVED | M5C | ARCHITECTURE-CONTRACT, DOMAIN-MODEL |
+| GAP-002 | Checkout metadata silently defaults to {} | LOW | RESOLVED | M5C | ARCHITECTURE-CONTRACT, API-CONTRACTS |
 | GAP-003 | STRIPE_WEBHOOK_SECRET non-null assertion | MEDIUM | RESOLVED | M1A | ARCHITECTURE-CONTRACT |
 | GAP-004 | Cart state is ephemeral (no persistence) | MEDIUM | RESOLVED | M2B | ARCHITECTURE-CONTRACT, DOMAIN-MODEL |
 | GAP-005 | All forms discard data — no backend | CRITICAL | RESOLVED | M1D | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
@@ -35,7 +35,7 @@ Gaps are confirmed violations or risks with supporting evidence, not architectur
 | GAP-021 | Teaching page is placeholder only | LOW | OPEN | Deferred | PRODUCT-REQUIREMENTS |
 | GAP-022 | No admin interface exists | HIGH | RESOLVED | M1C | PRODUCT-REQUIREMENTS |
 | GAP-023 | No database — all data is static files | CRITICAL | RESOLVED | M1B | ARCHITECTURE-CONTRACT |
-| GAP-024 | RegistrationForm.attendees typed as string | LOW | OPEN | M1 | DOMAIN-MODEL |
+| GAP-024 | RegistrationForm.attendees typed as string | LOW | RESOLVED | M5C | DOMAIN-MODEL |
 | GAP-025 | No digital download delivery mechanism | CRITICAL | RESOLVED | M1D | PRODUCT-REQUIREMENTS |
 
 ---

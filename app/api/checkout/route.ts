@@ -91,6 +91,9 @@ export async function POST(req: NextRequest) {
       line_items: lineItems,
       mode: "payment",
       customer_email: customerEmail,
+      metadata: {
+        product_ids: items.map((i) => i.id).join(","),
+      },
       success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/shop/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/shop`,
       payment_intent_data: {

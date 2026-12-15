@@ -39,7 +39,7 @@ interface RegistrationForm {
   lastName: string;
   email: string;
   phone: string;
-  attendees: string;
+  attendees: number;
   dietaryNeeds: string;
   prayerRequest: string;
 }
@@ -49,7 +49,7 @@ const emptyForm: RegistrationForm = {
   lastName: "",
   email: "",
   phone: "",
-  attendees: "1",
+  attendees: 1,
   dietaryNeeds: "",
   prayerRequest: "",
 };
@@ -186,7 +186,8 @@ function RegistrationModal({
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const value = e.target.name === "attendees" ? Number(e.target.value) : e.target.value;
+    setForm((prev) => ({ ...prev, [e.target.name]: value }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -203,7 +204,7 @@ function RegistrationModal({
           lastName: form.lastName,
           email: form.email,
           phone: form.phone,
-          attendees: Number(form.attendees),
+          attendees: form.attendees,
           dietaryNeeds: form.dietaryNeeds,
           prayerRequest: form.prayerRequest,
         }),

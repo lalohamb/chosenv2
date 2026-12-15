@@ -38,7 +38,7 @@ export const events: MinistryEvent[] = [
     description:
       "The first quarterly gathering of 2026. An intimate setting of no more than 25 people. Come ready to be poured into, to share, and to leave activated in your purpose.",
     isFree: false,
-    price: 0,
+    // price TBD — awaiting BD-009 owner decision on paid event registration
     capacity: 25,
     stripePriceId: "price_event_q1_2026",
   },
