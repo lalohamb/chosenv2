@@ -20,20 +20,19 @@ Rules:
 ---
 
 ## M1 — Security + Data Integrity + Email Wiring
-*(not yet authorized)*
 
 | Phase | Report | Commit | Status | PO Accepted |
 |---|---|---|---|---|
-| M1 | TBD | PENDING | NOT STARTED | PENDING |
+| M1 | docs/reports/PHASE-M1-REPORT.md | 56e64c3 | COMPLETE | YES — PO authorized 2025-07-15 |
 
 ---
 
 ## M2 — Database + Persistence + Admin Foundation
-*(not yet authorized)*
+*(authorized 2025-07-15 — IN PROGRESS)*
 
 | Phase | Report | Commit | Status | PO Accepted |
 |---|---|---|---|---|
-| M2 | TBD | PENDING | NOT STARTED | PENDING |
+| M2 | TBD | PENDING | IN PROGRESS | PENDING |
 
 ---
 

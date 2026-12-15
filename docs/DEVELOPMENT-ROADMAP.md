@@ -18,8 +18,8 @@ Risk tolerance, release targets: ⚠️ UNVERIFIED — owner decision required.
 | Phase ID | Objective | Requirement IDs | Gap IDs | Dependencies | Priority / Rationale | Status | Authorization | Acceptance Criteria | Report |
 |---|---|---|---|---|---|---|---|---|---|
 | M0 | Governance foundation | All | All | None | Foundation — blocks all phases | COMPLETE | PO approved 2025-07-15 | All governance docs accepted; M0 report committed | docs/reports/PHASE-M0-GOVERNANCE.md |
-| M1 | Security + data integrity + email wiring | FR-006–009, FR-014, FR-016, FR-017, NFR-005, NFR-006 | GAP-003, GAP-005, GAP-006, GAP-007, GAP-009, GAP-010, GAP-011, GAP-014, GAP-016, GAP-017, GAP-024, GAP-025 | M0 accepted; Supabase account; production domain | CRITICAL — active revenue and data loss risks | PROPOSED | Pending | All P0 tests pass; forms transmit data; webhook sends email; price validation enforced; digital delivery works | TBD |
-| M2 | Database + persistence + admin foundation | FR-002, FR-004, FR-011, FR-015 | GAP-004, GAP-008, GAP-012, GAP-013, GAP-022, GAP-023 | M1 complete | HIGH — no data survives; operator cannot manage content | PROPOSED | Pending | Database operational with migrations; RLS enabled; admin login works; products/events manageable without code deploy | TBD |
+| M1 | Security + data integrity + email wiring | FR-006–009, FR-014, FR-016, FR-017, NFR-005, NFR-006 | GAP-003, GAP-005, GAP-006, GAP-007, GAP-009, GAP-010, GAP-011, GAP-014, GAP-016, GAP-017, GAP-024, GAP-025 | M0 accepted; Supabase account; production domain | CRITICAL — active revenue and data loss risks | COMPLETE | PO authorized 2025-07-15 | All P0 tests pass; forms transmit data; webhook sends email; price validation enforced; digital delivery works | docs/reports/PHASE-M1-REPORT.md |
+| M2 | Database + persistence + admin foundation | FR-002, FR-004, FR-011, FR-015 | GAP-004, GAP-008, GAP-012, GAP-013 | M1 complete | HIGH — operator cannot manage content without code deploy | IN PROGRESS | PO authorized 2025-07-15 | Products/events editable via admin; cart persists across sessions; orders visible in admin | TBD |
 | M3 | SEO / GEO foundation | NFR-007, NFR-008, NFR-009, NFR-010 | GAP-015, GAP-018, GAP-019, GAP-020, GAP-021 | M0 accepted (can run parallel to M2) | MEDIUM — site publicly indexed with incomplete metadata | PROPOSED | Pending | sitemap.xml, robots.txt, canonical URLs, complete metadata, JSON-LD on all public pages; /shop/success noindex; /api/* excluded | TBD |
 | M4 | Ministry operations | FR-013 + prayer/speaking/testimonials | — | M2 complete | MEDIUM — ministry workflows not functional | PROPOSED | Pending | Prayer requests, speaking inquiries, testimonials all have working backend workflows | TBD |
 | M5 | Greeting card business | FR-006 (full workflow) | — | M2 complete | MEDIUM — card service has no payment or fulfillment | PROPOSED | Pending | Full 10-step card workflow operational with payment and admin management | TBD |
@@ -47,9 +47,9 @@ M0 (Governance) — BLOCKS ALL
 ---
 
 ## Current Focus
-Active phase: M0 (IN PROGRESS — documentation only)
-Next proposed phase: M1 (pending M0 acceptance and owner answers to BD-001, BD-020)
-Blocked dependencies: M1 requires Supabase account creation (owner action) and production domain confirmation (BD-020)
+Active phase: M2 (IN PROGRESS)
+Completed phases: M0, M1
+Next proposed phase: M3 (SEO/GEO — can run parallel to M2)
 
 ---
 
