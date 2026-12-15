@@ -1,5 +1,6 @@
 # PHASE M0 — GOVERNANCE ONBOARDING REPORT
-Status: DRAFT — pending Product Owner acceptance
+Status: COMPLETE — accepted by Product Owner 2025-07-15
+Checkpoint SHA: e50e6dd8e97bc17705b7448e1bf458ec082c4372
 Baseline SHA: 97cfac7cdac38a7216f92f5355ebb6da722ed982
 Branch: governance/onboarding
 Date: 2025-07-15

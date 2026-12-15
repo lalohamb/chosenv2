@@ -1,9 +1,10 @@
 # CURRENT PHASE
 Phase ID/title: M0 — Governance Foundation
-Status: IN PROGRESS — documentation only; no application code modified
+Status: COMPLETE — documentation committed; PO accepted 2025-07-15
 Owner authorization reference and date: PO approved M0 2025-07-15
 Roadmap revision: DEVELOPMENT-ROADMAP.md (approved 2025-07-15)
 Starting branch/SHA: governance/onboarding / 97cfac7cdac38a7216f92f5355ebb6da722ed982
+Checkpoint SHA: e50e6dd8e97bc17705b7448e1bf458ec082c4372
 
 ---
 

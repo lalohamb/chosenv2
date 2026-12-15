@@ -15,7 +15,7 @@ Rules:
 
 | Phase | Report | Commit | Status | PO Accepted |
 |---|---|---|---|---|
-| M0 Governance Onboarding | docs/reports/PHASE-M0-GOVERNANCE.md | PENDING | INCOMPLETE | PENDING |
+| M0 Governance Onboarding | docs/reports/PHASE-M0-GOVERNANCE.md | e50e6dd8e97bc17705b7448e1bf458ec082c4372 | COMPLETE | YES — PO authorized 2025-07-15 |
 
 ---
 
