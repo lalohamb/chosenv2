@@ -34,7 +34,7 @@ Gaps are confirmed violations or risks with supporting evidence, not architectur
 | GAP-020 | No canonical URL meta tags | LOW | OPEN | M3 | SEO-STRATEGY |
 | GAP-021 | Teaching page is placeholder only | LOW | OPEN | Deferred | PRODUCT-REQUIREMENTS |
 | GAP-022 | No admin interface exists | HIGH | OPEN | M2 | PRODUCT-REQUIREMENTS |
-| GAP-023 | No database — all data is static files | CRITICAL | OPEN | M2 | ARCHITECTURE-CONTRACT |
+| GAP-023 | No database — all data is static files | CRITICAL | RESOLVED | M1B | ARCHITECTURE-CONTRACT |
 | GAP-024 | RegistrationForm.attendees typed as string | LOW | OPEN | M1 | DOMAIN-MODEL |
 | GAP-025 | No digital download delivery mechanism | CRITICAL | OPEN | M1 | PRODUCT-REQUIREMENTS |
 

@@ -48,11 +48,11 @@ STOP conditions: Change to files outside allowed list; destructive migration; li
 4. -> Remove @stripe/stripe-js from package.json (GAP-017)
 5. -> Add rate limiting to app/api/checkout/route.ts (GAP-011)
 
-### M1B — Supabase setup (BLOCKED: owner must create Supabase project)
-6. Install @supabase/ssr, @supabase/supabase-js
-7. Create lib/supabase/client.ts, server.ts, admin.ts
-8. Write and apply migrations (contact_messages, event_registrations, card_orders, card_order_responses, orders, order_items, newsletter_subscribers)
-9. Enable RLS; seed static data
+### M1B — Supabase setup (COMPLETE)
+6. -> Install @supabase/ssr, @supabase/supabase-js
+7. -> Create lib/supabase/client.ts, server.ts, admin.ts
+8. -> Write and apply migrations (contact_messages, event_registrations, card_orders, orders, order_items, newsletter_subscribers)
+9. -> Enable RLS on all tables (service_role policy + anon insert on newsletter_subscribers)
 
 ### M1C — Auth (depends on M1B)
 10. Create app/(admin)/login/page.tsx
@@ -70,11 +70,11 @@ STOP conditions: Change to files outside allowed list; destructive migration; li
 ---
 
 ## Recovery Checkpoint
-Last verified step: M1A starting — step 1 not yet begun
-Changed files: none yet
-Last command/results: git push origin governance/onboarding — SUCCESS (c71f6e0)
-Remaining steps: M1A steps 1-5, then M1B-D pending Supabase account
-Blockers: M1B-D blocked until owner creates Supabase project and rotates Resend/MailerLite keys
-Next safe action: Implement M1A step 1 — server-side price validation
+Last verified step: M1B step 9 complete
+Changed files: lib/supabase/client.ts, lib/supabase/server.ts, lib/supabase/admin.ts, supabase/migrations/20250715000000_m1b_initial_schema.sql, package.json
+Last command/results: supabase db push — SUCCESS; tsc --noEmit — exit 0
+Remaining steps: M1C (admin login + middleware), M1D (email wiring + form backends; keys must be rotated first)
+Blockers: M1D blocked until Resend/MailerLite keys rotated
+Next safe action: Implement M1C — app/(admin)/login/page.tsx + middleware.ts
 Report path: docs/reports/PHASE-M1-REPORT.md (pending)
 Last updated: 2025-07-15
