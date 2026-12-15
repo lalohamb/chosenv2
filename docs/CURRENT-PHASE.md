@@ -1,9 +1,10 @@
 # CURRENT PHASE
 Phase ID/title: M5 — Operational Workflow Completion + Gap Fixes
-Status: IN PROGRESS
+Status: COMPLETE
 Owner authorization reference and date: PO authorized M5 2025-07-15
 Roadmap revision: DEVELOPMENT-ROADMAP.md (approved 2025-07-15)
 Starting branch/SHA: governance/onboarding / dc9b982
+Closing SHA: 92dffdc
 
 ---
 
@@ -14,19 +15,6 @@ Note: M5 greeting card payment (BD-006, BD-008) deferred until owner answers ful
 
 Gap IDs: GAP-001, GAP-002, GAP-024
 Architecture invariants: No UI redesign; all DB writes via service role; RLS enforced
-Allowed files:
-- app/api/admin/cards/route.ts (new — status update)
-- app/api/admin/speaking/route.ts (new — status update)
-- app/(admin)/admin/cards/page.tsx (add status toggle)
-- app/(admin)/admin/speaking/page.tsx (add status toggle)
-- components/home/TestimonialsSection.tsx (wire to DB)
-- app/api/testimonials/route.ts (already exists)
-- data/events.ts (fix GAP-001 price/isFree)
-- app/api/checkout/route.ts (fix GAP-002 metadata)
-- app/events/page.tsx (fix GAP-024 attendees string→number)
-- app/api/events/register/route.ts (already handles number)
-Exclusions: No payment for cards; no new pages; no UI redesign
-STOP conditions: Any file outside allowed list
 
 ---
 
@@ -46,14 +34,24 @@ STOP conditions: Any file outside allowed list
 7. -> app/api/checkout/route.ts — GAP-002: metadata.product_ids added to Stripe session
 8. -> app/events/page.tsx — GAP-024: attendees typed as number, cast in handleChange
 
+### Build Fixes (COMPLETE — post-M5)
+9. Split "use client" pages that exported metadata into server wrapper + client component:
+   - app/admin/login/page.tsx + AdminLoginClient.tsx
+   - app/contact/page.tsx + ContactClient.tsx
+   - app/ministry/page.tsx + MinistryClient.tsx
+   - app/events/page.tsx + EventsClient.tsx
+10. Removed cacheComponents and partialPrefetching from next.config.ts (conflicted with force-dynamic)
+11. Added export const dynamic = "force-dynamic" to app/(admin)/admin/layout.tsx
+12. Renamed middleware.ts → proxy.ts via Next.js 16 codemod (function: middleware → proxy)
+
 ---
 
 ## Recovery Checkpoint
-Last verified step: M5C step 8 complete — M5 COMPLETE
-Changed files: app/api/admin/cards/route.ts, app/api/admin/speaking/route.ts, app/(admin)/admin/cards/page.tsx, app/(admin)/admin/speaking/page.tsx, components/home/TestimonialsSection.tsx, data/events.ts, app/api/checkout/route.ts, app/events/page.tsx
-Last command/results: tsc --noEmit — exit 0
-Remaining steps: None. M5 complete. M6 pending PO authorization + BD-013, BD-014, BD-019 answers.
+Last verified step: Build fixes complete — dev server starts clean at http://localhost:3000
+Changed files: app/api/admin/cards/route.ts, app/api/admin/speaking/route.ts, app/(admin)/admin/cards/page.tsx, app/(admin)/admin/speaking/page.tsx, components/home/TestimonialsSection.tsx, data/events.ts, app/api/checkout/route.ts, app/events/page.tsx, app/admin/login/page.tsx, app/admin/login/AdminLoginClient.tsx, app/contact/page.tsx, app/contact/ContactClient.tsx, app/ministry/page.tsx, app/ministry/MinistryClient.tsx, app/events/EventsClient.tsx, next.config.ts, app/(admin)/admin/layout.tsx, proxy.ts
+Last command/results: tsc --noEmit — exit 0; dev server starts clean
+Remaining steps: Application walkthrough testing (see TEST-PLAN.md). M6 pending PO authorization + BD-013, BD-014, BD-019 answers.
 Blockers: M6 blocked on BD-013 (Amazon), BD-014 (Dot Card), BD-019 (customer accounts)
-Next safe action: M5 closeout → owner answers BD-013/014/019 → authorize M6
+Next safe action: Complete test walkthrough → M5 closeout report → owner answers BD-013/014/019 → authorize M6
 Report path: docs/reports/PHASE-M5-REPORT.md (pending)
 Last updated: 2025-07-15

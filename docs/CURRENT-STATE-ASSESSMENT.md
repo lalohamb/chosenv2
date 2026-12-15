@@ -1,15 +1,15 @@
 # CURRENT STATE ASSESSMENT
-Status: DRAFT — pending Product Owner acceptance
+Status: UPDATED — reflects M1–M5 completion
 Baseline SHA: 97cfac7cdac38a7216f92f5355ebb6da722ed982
+Current SHA: 92dffdc
 Branch: governance/onboarding
 Date: 2025-07-15
-Source: M0 read-only audit
 
 ---
 
 ## Executive Summary
 
-Definitely Chosen is a Next.js 16 / React 19 application with a polished, brand-consistent UI and a working Stripe Checkout integration. The frontend is well-structured and visually complete. However, the application is functionally incomplete in several critical areas: all user-facing forms (contact, event registration, greeting card requests, newsletter) discard submitted data with no backend transmission; the Stripe webhook performs no fulfillment action; there is no database, no authentication, no admin interface, and no digital download delivery. The application is not production-ready for its stated business objectives.
+Definitely Chosen is a Next.js 16 / React 19 application with a polished, brand-consistent UI. Phases M1–M5 are complete. The application now has a Supabase PostgreSQL database (3 migrations, 9 tables, RLS), Supabase Auth (magic-link OTP), a full admin dashboard (10 views with CRUD), all four user-facing forms wired to backend API routes, Stripe webhook fulfillment, digital download delivery code, SEO/GEO foundation (sitemap, robots, JSON-LD), and ministry operations (prayer requests, speaking inquiries, testimonials). The dev server starts clean. Remaining blockers before production are owner actions (Supabase Storage bucket, Resend domain verification, production env vars) and M7 hardening.
 
 ---
 
@@ -24,14 +24,13 @@ Definitely Chosen is a Next.js 16 / React 19 application with a polished, brand-
 | Animation | Framer Motion | ^14.12.0 | |
 | Icons | Lucide React | ^1.72.0 | |
 | Payments | Stripe SDK (server) | ^23.1.0 | |
-| Payments | @stripe/stripe-js (client) | ^10.2.1 | Installed but unused — ❌ GAP-017 |
-| Database | None | — | No database client in package.json |
-| Auth | None | — | No auth library |
-| Email | None (keys present) | — | Resend + MailerLite keys in .env.local, unused |
-| Validation | None | — | No Zod or equivalent |
-| Forms | React useState | — | No React Hook Form |
-| Storage | None | — | No file storage |
-| Deployment | ⚠️ UNVERIFIED | — | Likely Vercel; not confirmed — BD-020 |
+| Database | Supabase (PostgreSQL) | — | 3 migrations applied; RLS enabled |
+| Auth | Supabase Auth | — | Magic-link OTP; admin-only |
+| Email | Resend | — | 7 email functions; domain verification pending |
+| Newsletter | MailerLite | — | Wired via /api/newsletter |
+| Validation | Zod | — | /api/checkout |
+| Storage | Supabase Storage | — | Bucket `digital-downloads` not yet created |
+| Deployment | Coolify | — | Node 20+; branch governance/onboarding |
 
 ---
 
@@ -41,138 +40,118 @@ Definitely Chosen is a Next.js 16 / React 19 application with a polished, brand-
 - Public multi-page website (9 routes)
 - Responsive header with mobile navigation
 - Product catalog with line-based filtering (14 products, 4 categories)
-- Shopping cart (ephemeral — browser state only)
-- Stripe Checkout session creation (POST /api/checkout)
-- Stripe webhook signature verification (POST /api/webhook)
+- Shopping cart (localStorage-backed, SSR-safe via useCart hook)
+- Stripe Checkout session creation with server-side price validation and rate limiting
+- Stripe webhook: signature verification + full fulfillment (DB save, confirmation email, signed download URLs)
 - Order success page
-- Static testimonials on homepage
-- Newsletter signup UI
-- Social media links (Instagram, Facebook)
-- Google Fonts (Montserrat, Cormorant Garamond, Great Vibes)
-- Open Graph metadata on root layout
+- Contact form → /api/contact (general) / /api/prayer (prayer) / /api/speaking (speaking)
+- Event registration modal → /api/events/register
+- Greeting card request form → /api/cards/request
+- Newsletter signup → /api/newsletter (MailerLite)
+- Admin dashboard at /admin (magic-link login, 10 views)
+- Admin CRUD: products, events
+- Admin status workflows: card orders (pending/in-progress/completed/delivered), speaking inquiries (new/reviewed/accepted/declined)
+- Admin testimonial approve/revoke
+- Public testimonial submission form on homepage
+- Prayer requests, speaking inquiries, testimonials — DB-backed with admin views
+- sitemap.xml (8 routes), robots.txt
+- Per-page metadata + JSON-LD on all public pages
+- noindex on /shop/success and /admin/login
+- customNote textarea on customizable products
 
 ### Partially Implemented
-- Greeting card request form (UI only — data discarded on submit) ❌ GAP-005
-- Event registration modal (UI only — data discarded on submit) ❌ GAP-005
-- Contact form (UI only — data discarded on submit) ❌ GAP-005
-- Newsletter signup (UI only — no email provider wired) ❌ GAP-005
+- Digital download delivery (code complete; Supabase Storage bucket not yet created by owner)
 - About page (biography present, no photos of Minister Taylor)
 - Resources page (books and digital downloads listed, links to /shop)
-- Stripe webhook handler (verifies signature, logs to console only) ❌ GAP-006
 
 ### Not Implemented
-- Database ❌ GAP-023
-- Authentication / authorization ❌ GAP-022
-- Admin dashboard ❌ GAP-022
-- Order management
-- Order confirmation emails ❌ GAP-006
-- Digital download delivery ❌ GAP-025
-- Event detail pages (individual URLs)
-- Speaking engagement dedicated page
-- Prayer ministry dedicated page
-- Prayer request submission (standalone)
+- Supabase Storage bucket `digital-downloads` (owner action required)
+- Resend sender domain verification (owner action required)
+- Event detail pages (individual URLs) — M6
+- Speaking engagement dedicated page — M6
+- Prayer ministry dedicated page — M6
 - Prayer wall (deferred — BD-011)
-- Media gallery
-- Digital business card
-- QR code generation
-- Partnerships page
+- Media gallery — M6
+- Digital business card — M6
+- QR code generation — M6
+- Partnerships page — M6
 - Customer accounts (deferred — BD-019)
-- Inventory management
 - Product variants (size, color)
 - Promotional codes
-- Shipping calculation
-- Tax calculation
-- Refund management
+- Shipping/tax calculation
 - Google Calendar integration (deferred — BD-010)
-- Centralized event management system
-- Testimonial collection and approval workflow
-- Role-based access control
-- Rate limiting ❌ GAP-011
-- Server-side input validation on /api/checkout ❌ GAP-010
-- Sitemap / robots.txt ❌ GAP-018
-- Structured data (JSON-LD) ❌ GAP-019
-- Analytics ❌ GAP-015
+- Analytics (GAP-015)
+- Privacy notice page
 
 ### Placeholder / Coming Soon
-- Teaching page (/teaching) — "Content coming soon" ❌ GAP-021
+- Teaching page (/teaching) — "Content coming soon" (GAP-021)
 - Two additional books on /resources — "Coming Soon" cards
 - Product images — all 14 products use emoji icons
 
 ---
 
-## Security and Privacy Deficiencies
+## Security and Privacy Status
 
-| Deficiency | Severity | Gap ID |
+| Item | Severity | Status |
 |---|---|---|
-| Live API keys (Resend, MailerLite) in .env.local | HIGH | GAP-007 |
-| No server-side price validation on /api/checkout | CRITICAL | GAP-010 |
-| No authentication or authorization | HIGH | GAP-022 |
-| No rate limiting on /api/checkout | HIGH | GAP-011 |
-| STRIPE_WEBHOOK_SECRET non-null assertion | MEDIUM | GAP-003 |
-| No CSRF protection on /api/checkout | MEDIUM | — |
-| No privacy notice page | LOW | — |
-| No audit logging | LOW | — |
+| Server-side price validation on /api/checkout | CRITICAL | ✅ RESOLVED (M1A) |
+| Rate limiting on /api/checkout | HIGH | ✅ RESOLVED (M1A) |
+| STRIPE_WEBHOOK_SECRET null guard | MEDIUM | ✅ RESOLVED (M1A) |
+| API keys wired and .gitignore confirmed | HIGH | ✅ RESOLVED (M1D) |
+| Admin route protection (middleware/proxy.ts) | HIGH | ✅ RESOLVED (M1C) |
+| RLS on all Supabase tables | HIGH | ✅ RESOLVED (M1B) |
+| NEXT_PUBLIC_SITE_URL is localhost | HIGH | ❌ OPEN (GAP-016) |
+| No privacy notice page | LOW | ❌ OPEN |
+| No analytics | LOW | ❌ OPEN (GAP-015) |
 
 ---
 
-## Database Deficiencies
+## Database Status
 
-No database exists. The following entities require persistence and have none:
-- Orders (Stripe-only, no app-side record)
-- Event registrations (discarded)
-- Greeting card requests (discarded)
-- Contact messages (discarded)
-- Newsletter subscribers (discarded)
-- Products (static file — not admin-manageable)
-- Events (static file — not admin-manageable)
-- Testimonials (static file — not admin-manageable)
-- Users / admin accounts (none)
-- Prayer requests (none)
-- Speaking engagement inquiries (none)
-- Media assets (none)
+Supabase project: okqsdjtwnhdfziktwokc.supabase.co
+Migrations applied: 3
+
+| Table | Migration | Status |
+|---|---|---|
+| contact_messages | M1B | ✅ |
+| event_registrations | M1B | ✅ |
+| card_orders | M1B | ✅ |
+| newsletter_subscribers | M1B | ✅ |
+| orders | M1B | ✅ |
+| order_items | M1B | ✅ |
+| products | M2 | ✅ |
+| events | M2 | ✅ |
+| prayer_requests | M4 | ✅ |
+| speaking_inquiries | M4 | ✅ |
+| testimonials | M4 | ✅ |
 
 ---
 
-## Integration Deficiencies
+## Integration Status
 
 | Integration | Status | Notes |
 |---|---|---|
-| Stripe Checkout | Working (partial) | Session creation works; no fulfillment action on webhook |
-| Resend | Key present, not wired | No email sending implemented |
-| MailerLite | Key present, not wired | No newsletter subscription implemented |
-| Google Calendar | Placeholder key only | Not implemented |
-| Supabase | Not present | No database, auth, or storage |
-| Amazon | Not present | Owner decision required — BD-013 |
-| Dot Card / NFC | Not present | Owner decision required — BD-014 |
-
----
-
-## Reusable Components
-
-| Component | Path | Reusable For |
-|---|---|---|
-| SiteHeader | components/layout/SiteHeader.tsx | All pages |
-| SiteFooter | components/ui/SiteFooter.tsx | All pages |
-| PageShell | components/ui/PageShell.tsx | All content pages |
-| SectionHeading | components/ui/SectionHeading.tsx | Any section with eyebrow/title/subtitle |
-| NewsletterSignup | components/ui/NewsletterSignup.tsx | Any page |
-| BrandLogo | components/ui/BrandLogo.tsx | Header, footer, any branded context |
-| MobileNavigation | components/layout/MobileNavigation.tsx | Header |
-| cn() utility | lib/utils.ts | Class merging |
-
-Design tokens (colors, fonts) are consistent via CSS variables in globals.css. The gold/purple/dark palette is well-established and reusable.
+| Stripe Checkout | ✅ Working | Server-side price validation; rate limiting |
+| Stripe Webhook | ✅ Working | Full fulfillment on checkout.session.completed |
+| Resend | ✅ Wired | 7 email functions; sender domain must be verified |
+| MailerLite | ✅ Wired | Newsletter subscription via /api/newsletter |
+| Supabase DB | ✅ Working | 11 tables; RLS enabled |
+| Supabase Auth | ✅ Working | Magic-link OTP; admin-only |
+| Supabase Storage | ⚠️ Pending | Code ready; bucket not created |
+| Google Calendar | ❌ Not implemented | Deferred — BD-010 |
+| Amazon | ❌ Not implemented | Deferred — BD-013 |
+| Dot Card / NFC | ❌ Not implemented | Deferred — BD-014 |
 
 ---
 
 ## Production Readiness Assessment
 
-**Current status: NOT PRODUCTION READY**
+**Current status: NOT PRODUCTION READY — owner actions required**
 
-Blockers:
-1. All forms discard data — users receive false confirmation (GAP-005)
-2. Digital products are purchasable but not deliverable (GAP-025)
-3. No order confirmation email to customers (GAP-006)
-4. No server-side price validation — prices are client-controlled (GAP-010)
-5. Live API keys in .env.local — .gitignore confirmed ✓ but keys unused and should be rotated (GAP-007)
-6. NEXT_PUBLIC_SITE_URL points to localhost (GAP-016)
-7. No admin interface — operator cannot manage any content (GAP-022)
+Remaining blockers:
+1. NEXT_PUBLIC_SITE_URL must be set to https://definitely-chosen.com in Coolify (GAP-016)
+2. Resend sender domain definitely-chosen.com must be verified in Resend dashboard
+3. Supabase Storage bucket `digital-downloads` must be created; 3 MP3 files uploaded
+4. Supabase Auth Site URL must be set to production domain
+5. Stripe live keys and webhook endpoint must be configured
+6. M7 hardening (tests, accessibility audit, error monitoring) pending

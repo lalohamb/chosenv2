@@ -1,6 +1,7 @@
 # DEPLOYMENT READINESS
-Status: DRAFT — pending Product Owner acceptance
+Status: UPDATED — reflects M1–M5 completion
 Baseline SHA: 97cfac7cdac38a7216f92f5355ebb6da722ed982
+Current SHA: 92dffdc
 Branch: governance/onboarding
 Date: 2025-07-15
 
@@ -8,33 +9,33 @@ Date: 2025-07-15
 
 ## Current Production Readiness: NOT READY
 
-The application has a polished UI and a working Stripe Checkout integration, but it is not safe to operate in production in its current state.
+Core infrastructure (database, auth, email, admin) is now in place. Remaining blockers are owner actions and M7 hardening.
 
 ---
 
 ## Hard Blockers (Must Resolve Before Any Production Deployment)
 
-| # | Blocker | Gap | Resolution |
-|---|---|---|---|
-| 1 | All forms discard data | GAP-005 | Wire all forms to backend API routes |
-| 2 | Digital products purchasable but not deliverable | GAP-025 | Implement digital download delivery |
-| 3 | No order confirmation to customer | GAP-006 | Wire webhook to send email via Resend |
-| 4 | Client-controlled pricing | GAP-010 | Server-side price validation |
-| 5 | Live API keys in .env.local | GAP-007 | .gitignore confirmed ✓; rotate keys |
-| 6 | NEXT_PUBLIC_SITE_URL is localhost | GAP-016 | Set to production domain |
+| # | Blocker | Gap | Status | Resolution |
+|---|---|---|---|---|
+| 1 | All forms discard data | GAP-005 | ✅ RESOLVED (M1D) | All 4 forms wired to API routes |
+| 2 | Digital products purchasable but not deliverable | GAP-025 | ⚠️ OWNER ACTION | Code complete; bucket + files not yet uploaded |
+| 3 | No order confirmation to customer | GAP-006 | ✅ RESOLVED (M1D) | Webhook sends confirmation via Resend |
+| 4 | Client-controlled pricing | GAP-010 | ✅ RESOLVED (M1A) | Server-side price lookup enforced |
+| 5 | Live API keys in .env.local | GAP-007 | ✅ RESOLVED (M1D) | Keys wired; .gitignore confirmed ✓ |
+| 6 | NEXT_PUBLIC_SITE_URL is localhost | GAP-016 | ❌ OPEN | Owner must set production domain in Coolify |
 
 ---
 
 ## Soft Blockers (Should Resolve Before Launch)
 
-| # | Issue | Gap | Resolution |
-|---|---|---|---|
-| 7 | No rate limiting on /api/checkout | GAP-011 | Add rate limiting middleware |
-| 8 | STRIPE_WEBHOOK_SECRET non-null assertion | GAP-003 | Add explicit null guard |
-| 9 | No sitemap or robots.txt | GAP-018 | Add app/sitemap.ts and app/robots.ts |
-| 10 | /shop missing from primary nav | GAP-014 | Add to navItems |
-| 11 | No privacy notice page | — | Add /privacy page |
-| 12 | No analytics | GAP-015 | Add analytics integration |
+| # | Issue | Gap | Status | Resolution |
+|---|---|---|---|---|
+| 7 | No rate limiting on /api/checkout | GAP-011 | ✅ RESOLVED (M1A) | Rate limiting implemented |
+| 8 | STRIPE_WEBHOOK_SECRET non-null assertion | GAP-003 | ✅ RESOLVED (M1A) | Explicit null guard added |
+| 9 | No sitemap or robots.txt | GAP-018 | ✅ RESOLVED (M3A) | app/sitemap.ts + app/robots.ts present |
+| 10 | /shop missing from primary nav | GAP-014 | ✅ RESOLVED (M1A) | Added to navItems |
+| 11 | No privacy notice page | — | ❌ OPEN | Add /privacy page (M7) |
+| 12 | No analytics | GAP-015 | ❌ OPEN | Add analytics integration (M7) |
 
 ---
 
@@ -42,16 +43,16 @@ The application has a polished UI and a working Stripe Checkout integration, but
 
 | Variable | Status | Required For |
 |---|---|---|
-| STRIPE_SECRET_KEY | Placeholder (test) | Checkout — must be live key for production |
-| STRIPE_WEBHOOK_SECRET | Placeholder | Webhook — must match Stripe dashboard endpoint |
-| NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY | Placeholder | Currently unused |
-| NEXT_PUBLIC_SITE_URL | localhost | Must be production domain |
-| RESEND_API_KEY | Appears live | Must be wired before deployment |
-| MAILER_API_KEY | Appears live | Must be wired before deployment |
-| GOOGLE_API_KEY | Placeholder | Set when Google Calendar implemented |
-| NEXT_PUBLIC_SUPABASE_URL | Not set | Required for M1 |
-| NEXT_PUBLIC_SUPABASE_ANON_KEY | Not set | Required for M1 |
-| SUPABASE_SERVICE_ROLE_KEY | Not set | Required for M1 (server-only) |
+| STRIPE_SECRET_KEY | ⚠️ Test key | Must be live key for production |
+| STRIPE_WEBHOOK_SECRET | ⚠️ Placeholder | Must match Stripe dashboard endpoint |
+| NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY | ⚠️ Placeholder | Currently unused |
+| NEXT_PUBLIC_SITE_URL | ❌ localhost | Must be set to https://definitely-chosen.com in Coolify |
+| RESEND_API_KEY | ✅ Live, wired | Sender domain must be verified in Resend dashboard |
+| MAILER_API_KEY | ✅ Live, wired | Newsletter subscription |
+| GOOGLE_API_KEY | ⚠️ Placeholder | Set when Google Calendar implemented |
+| NEXT_PUBLIC_SUPABASE_URL | ✅ Set | okqsdjtwnhdfziktwokc.supabase.co |
+| NEXT_PUBLIC_SUPABASE_ANON_KEY | ✅ Set | Browser client |
+| SUPABASE_SERVICE_ROLE_KEY | ✅ Set | Server-only admin operations |
 
 ---
 
@@ -59,32 +60,40 @@ The application has a polished UI and a working Stripe Checkout integration, but
 
 | Item | Status | Notes |
 |---|---|---|
-| Hosting environment | ⚠️ UNVERIFIED | Likely Vercel — confirm (BD-020) |
-| Production domain | ⚠️ UNVERIFIED | definitely-chosen.com referenced in 100.md |
-| SSL/HTTPS | ⚠️ UNVERIFIED | Required for Stripe and Supabase |
-| Stripe webhook endpoint registered | ⚠️ UNVERIFIED | Must point to production URL |
-| Supabase project | Not created | Required for M1 |
-| Database backups | Not configured | Required before production |
-| Deployment rollback procedure | Not documented | Required before production |
-| Error monitoring | Not configured | Recommended (Sentry or equivalent) |
-| Uptime monitoring | Not configured | Recommended |
+| Hosting environment | ✅ Coolify | Confirmed; deploys with Node 20+ |
+| Production domain | ⚠️ Unconfirmed live | definitely-chosen.com referenced; DNS not verified |
+| SSL/HTTPS | ⚠️ Unverified | Required for Stripe and Supabase |
+| Stripe webhook endpoint registered | ❌ Not registered | Must point to production /api/webhook |
+| Supabase project | ✅ Created | okqsdjtwnhdfziktwokc.supabase.co; 3 migrations applied |
+| Supabase Storage bucket | ❌ Not created | Owner must create `digital-downloads` bucket + upload 3 MP3s |
+| Resend sender domain | ❌ Not verified | definitely-chosen.com must be verified in Resend dashboard |
+| Supabase Auth Site URL | ❌ Not set | Must be set to https://definitely-chosen.com in Supabase dashboard |
+| Supabase Auth redirect URL | ❌ Not whitelisted | /api/auth/callback must be whitelisted |
+| Database backups | ❌ Not configured | Required before production |
+| Deployment rollback procedure | ❌ Not documented | Required before production |
+| Error monitoring | ❌ Not configured | Recommended (Sentry or equivalent) |
+| Uptime monitoring | ❌ Not configured | Recommended |
 
 ---
 
 ## Pre-Launch Checklist (M7)
 
-- [ ] All M1 hard blockers resolved and tested
 - [ ] All P0 tests passing (see TEST-PLAN.md)
 - [ ] Stripe live keys configured and webhook endpoint registered
-- [ ] NEXT_PUBLIC_SITE_URL set to production domain
+- [ ] NEXT_PUBLIC_SITE_URL set to https://definitely-chosen.com in Coolify
+- [ ] Resend sender domain verified (definitely-chosen.com)
+- [ ] Supabase Auth Site URL set to production domain
+- [ ] Supabase Auth redirect URL /api/auth/callback whitelisted
+- [ ] Supabase Storage bucket `digital-downloads` created
+- [ ] 3 MP3 files uploaded: prayer-cd-health.mp3, prayer-cd-finances.mp3, prayer-cd-identity.mp3
 - [ ] All .env.local keys confirmed not in git history
 - [ ] Supabase production project configured with RLS
 - [ ] Database backup procedure confirmed
-- [ ] sitemap.xml and robots.txt present
+- [ ] sitemap.xml and robots.txt verified in production
 - [ ] All public pages have complete metadata
 - [ ] Privacy notice page live
-- [ ] Admin account created for owner
-- [ ] Owner has tested admin login and basic operations
+- [ ] Admin account created for owner (magic-link OTP)
+- [ ] Owner has tested admin login and all 10 admin views
 - [ ] Deployment rollback procedure documented and tested
 - [ ] Error monitoring configured
 - [ ] DNS configured for production domain

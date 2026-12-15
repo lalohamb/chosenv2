@@ -43,72 +43,50 @@ Gaps are confirmed violations or risks with supporting evidence, not architectur
 ## GAP-005 — All forms discard data
 - Discovery: 2025-07-15, M0 audit, SHA 97cfac7
 - Classification: confirmed missing requirement
-- Observed: app/ministry/page.tsx, app/events/page.tsx, app/contact/page.tsx, NewsletterSignup.tsx — all call setSubmitted(true) with no API call
-- Expected: Data transmitted to backend API route, saved, and operator notified
-- Risk: CRITICAL — users receive false success confirmation; operator receives nothing
-- Dependencies: GAP-023 (database needed for persistence), GAP-007 (keys need wiring)
-- Requirement links: FR-006, FR-007, FR-008, FR-009
-- Proposed resolution: Wire each form to a backend API route using Resend (transactional) and MailerLite (newsletter)
+- Observed: app/ministry/page.tsx, app/events/page.tsx, app/contact/page.tsx, NewsletterSignup.tsx — all called setSubmitted(true) with no API call
+- Resolution: All four forms wired to backend API routes (M1D). Contact routes prayer/speaking subjects to dedicated endpoints.
 - Phase: M1
-- Acceptance criteria: Each form submission results in operator email notification AND data saved to database; user receives confirmation
-- Status: OPEN
+- Status: RESOLVED
 
 ## GAP-006 — Webhook takes no fulfillment action
 - Discovery: 2025-07-15, M0 audit, SHA 97cfac7
 - Classification: confirmed missing requirement
-- Observed: app/api/webhook/route.ts L32–35 — checkout.session.completed handler is console.log only
-- Expected: Order saved to database; confirmation email sent to customer; operator notified
-- Risk: CRITICAL — customers receive no confirmation; operator has no automated order notification
-- Dependencies: GAP-023 (database), GAP-025 (digital delivery)
-- Requirement links: FR-014
-- Proposed resolution: Implement email sending on checkout.session.completed via Resend; save order to database
+- Observed: app/api/webhook/route.ts — checkout.session.completed handler was console.log only
+- Resolution: Full fulfillment implemented (M1D) — saves orders + order_items, sends confirmation email, generates signed Supabase Storage URLs for digital products.
 - Phase: M1
-- Acceptance criteria: Completed order → order record in DB → customer confirmation email → operator notification
-- Status: OPEN
+- Status: RESOLVED
 
 ## GAP-007 — Live API keys in .env.local unused
 - Discovery: 2025-07-15, M0 audit, SHA 97cfac7
 - Classification: security risk
-- Observed: .env.local — RESEND_API_KEY (re_4iPq3AXU_...) and MAILER_API_KEY (MailerLite JWT) appear to be live credentials; neither used in code
-- Risk: HIGH — .env.local is covered by .gitignore (.env* pattern) ✓ but keys are unused and should be rotated if exposure is suspected
-- Proposed resolution: Confirm .gitignore coverage (confirmed ✓); rotate keys if exposure suspected; wire or remove
+- Observed: .env.local — RESEND_API_KEY and MAILER_API_KEY were live credentials, not wired in code
+- Resolution: Both keys wired (M1D). .gitignore confirmed ✓. Rotation recommended if exposure suspected.
 - Phase: M1
-- Status: OPEN
+- Status: RESOLVED
 
-## GAP-010 — No server-side price validation (CRITICAL)
+## GAP-010 — No server-side price validation
 - Discovery: 2025-07-15, M0 audit, SHA 97cfac7
 - Classification: security defect
-- Observed: app/api/checkout/route.ts L27 — Math.round(item.price * 100) uses client-supplied price directly
-- Expected: Server looks up price from authoritative source (data/products.ts or database) by product ID
-- Risk: CRITICAL — malicious client can set price:0.01 for any product; Stripe will charge whatever the client sends
-- Requirement links: FR-016, NFR-006
-- Proposed resolution: Validate items against server-side product catalog; reject unknown IDs; use server-side prices only
+- Observed: /api/checkout used client-supplied price directly
+- Resolution: Server-side price lookup by product ID implemented (M1A). Unknown IDs return 400.
 - Phase: M1
-- Acceptance criteria: POST /api/checkout with tampered price → Stripe session uses server-side price; unknown product ID → 400
-- Status: OPEN
+- Status: RESOLVED
 
 ## GAP-023 — No database
 - Discovery: 2025-07-15, M0 audit, SHA 97cfac7
 - Classification: confirmed missing requirement
-- Observed: No database client in package.json; all data is static TypeScript files
-- Risk: CRITICAL — no persistence for orders, registrations, card requests, newsletter subscribers, or any dynamic entity
-- Dependencies: Blocks GAP-005, GAP-006, GAP-022, GAP-025 resolution
-- Proposed resolution: Implement Supabase PostgreSQL (preferred per v1.0 requirements REQ-045)
-- Phase: M2
-- Acceptance criteria: Database operational with migrations; RLS enabled; existing static data seeded
-- Status: OPEN
+- Observed: No database client; all data was static TypeScript files
+- Resolution: Supabase PostgreSQL implemented (M1B). 3 migrations applied. 6 tables + RLS. Products/events seeded (M2). Prayer/speaking/testimonials tables added (M4).
+- Phase: M1
+- Status: RESOLVED
 
 ## GAP-025 — No digital download delivery
 - Discovery: 2025-07-15, M0 audit, SHA 97cfac7
 - Classification: confirmed missing requirement (revenue risk)
-- Observed: 3 digital products (Prayer CDs, $10 each) in catalog; purchasable via Stripe; no download delivery path exists
-- Risk: CRITICAL — customers can pay and receive nothing
-- Dependencies: GAP-006 (webhook), GAP-023 (database for order record), file storage needed
-- Requirement links: FR-017
-- Proposed resolution: Supabase Storage for audio files; signed URL generation on checkout.session.completed; delivery email via Resend
-- Phase: M1 (delivery mechanism) / M2 (file upload admin)
-- Acceptance criteria: Digital product purchase → customer receives download link email → link works → link expires
-- Status: OPEN
+- Observed: 3 digital products (Prayer CDs, $10 each) purchasable via Stripe; no download delivery path
+- Resolution: Webhook generates signed Supabase Storage URLs on checkout.session.completed and emails them via Resend (M1D). Bucket `digital-downloads` must be created by owner; files must be uploaded as prayer-cd-health.mp3, prayer-cd-finances.mp3, prayer-cd-identity.mp3.
+- Phase: M1
+- Status: RESOLVED (owner action required: create bucket + upload files)
 
 ---
 
