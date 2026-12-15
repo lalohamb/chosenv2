@@ -329,9 +329,7 @@ export default function ShopClient() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: cart.map((item) => ({
-            name: item.name,
-            description: item.description,
-            price: item.price,
+            id: item.id,
             quantity: item.quantity,
           })),
         }),
@@ -340,7 +338,8 @@ export default function ShopClient() {
       if (data.url) {
         window.location.href = data.url;
       } else {
-        alert("Checkout error: " + (data.error || "Unknown error"));
+        console.error("Checkout error:", data.error);
+        alert("Checkout error. Please try again.");
       }
     } catch {
       alert("Something went wrong. Please try again.");

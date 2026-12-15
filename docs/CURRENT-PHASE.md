@@ -1,59 +1,80 @@
 # CURRENT PHASE
-Phase ID/title: M0 — Governance Foundation
-Status: COMPLETE — documentation committed; PO accepted 2025-07-15
-Owner authorization reference and date: PO approved M0 2025-07-15
+Phase ID/title: M1 — Security + Data Integrity + Email Wiring
+Status: IN PROGRESS — M1A authorized and started
+Owner authorization reference and date: PO authorized M1 2025-07-15
 Roadmap revision: DEVELOPMENT-ROADMAP.md (approved 2025-07-15)
-Starting branch/SHA: governance/onboarding / 97cfac7cdac38a7216f92f5355ebb6da722ed982
-Checkpoint SHA: e50e6dd8e97bc17705b7448e1bf458ec082c4372
+Starting branch/SHA: governance/onboarding / c71f6e080a814fa39df6dc82fdd8e21af954e7a8
 
 ---
 
 ## Scope
-Objective: Install governance toolkit; establish docs/ structure; write and commit all required M0 governance documents; create PHASE-M0-GOVERNANCE.md report; obtain PO acceptance; Git checkpoint.
+Objective: Fix all five critical production blockers. Wire all forms to real backends. Enforce server-side pricing. Deliver order confirmation emails. Establish Supabase, auth, and digital download delivery.
 
-Requirement IDs: All (documentation baseline)
-Gap IDs: All (documented, not remediated)
-Architecture invariants: Read-only — no application code changes
-Allowed files: docs/*.md, docs/reports/PHASE-M0-GOVERNANCE.md, .gitignore (toolkit install only), scripts/audit-extract.sh (toolkit install only)
-Exclusions: All application source files (app/, components/, data/, lib/, public/)
-SEO/GEO impact: Not applicable — documentation only
-STOP conditions: Any attempt to modify application code; any attempt to commit without PO approval
+Requirement IDs: FR-006, FR-007, FR-008, FR-009, FR-014, FR-016, FR-017, NFR-002, NFR-003, NFR-005, NFR-006
+Gap IDs: GAP-003, GAP-005, GAP-006, GAP-007, GAP-009, GAP-010, GAP-011, GAP-014, GAP-016, GAP-017, GAP-024, GAP-025
+Architecture invariants: Stripe keys server-side only; prices looked up server-side never from client; UNKNOWN remains UNKNOWN
+Allowed files:
+- app/api/checkout/route.ts
+- app/api/webhook/route.ts
+- app/api/contact/route.ts (new)
+- app/api/newsletter/route.ts (new)
+- app/api/events/register/route.ts (new)
+- app/api/cards/request/route.ts (new)
+- app/api/downloads/[token]/route.ts (new)
+- app/(admin)/login/page.tsx (new)
+- middleware.ts (new)
+- lib/supabase/client.ts, server.ts, admin.ts (new)
+- lib/email/resend.ts + templates/ (new)
+- lib/validations/ (new)
+- supabase/migrations/ (new)
+- data/navigation.ts
+- app/contact/page.tsx
+- app/events/page.tsx
+- app/ministry/page.tsx
+- components/ui/NewsletterSignup.tsx
+- package.json
+Exclusions: All other pages, components, data files; no UI redesign; no admin dashboard beyond login; no SEO changes
+SEO/GEO impact: None in M1A; /admin/* will need noindex in M3
+STOP conditions: Change to files outside allowed list; destructive migration; live Stripe transaction; deployment without authorization; scope conflict with architecture contract
 
 ---
 
 ## Implementation Steps
-1. ✓ Read governance toolkit files (How-to-use.md, Operating Template, prompts, templates)
-2. ✓ Establish git baseline (SHA: 97cfac7cdac38a7216f92f5355ebb6da722ed982, branch: main, dirty worktree documented)
-3. ✓ Present M0 decision package; obtain PO approval (all three approvals confirmed 2025-07-15)
-4. ✓ Install toolkit via install-governance.sh --target (from external copy at /home/lalo/Documents/clients/00-AI-Software-Development-Governancev2.3/)
-5. ✓ Create governance/onboarding branch
-6. ✓ Run audit extractor; review outputs for secrets (clean)
-7. ✓ Write docs/BUSINESS-CHARTER.md
-8. ✓ Write docs/CURRENT-ARCHITECTURE-CONTRACT.md
-9. ✓ Write docs/DOMAIN-MODEL.md
-10. ✓ Write docs/PRODUCT-REQUIREMENTS.md
-11. ✓ Write docs/API-CONTRACTS.md
-12. ✓ Write docs/KNOWN-GAPS.md
-13. ✓ Write docs/TEST-STRATEGY.md
-14. ✓ Write docs/SEO-STRATEGY.md
-15. ✓ Write docs/GEO-STRATEGY.md
-16. ✓ Write docs/SEARCH-DISCOVERABILITY-MATRIX.md
-17. ✓ Write docs/DEVELOPMENT-ROADMAP.md
-18. ✓ Write docs/CURRENT-PHASE.md (this file)
-19. → Write docs/REQUIREMENTS-TRACEABILITY-MATRIX.md
-20. → Write docs/REPORT-INDEX.md
-21. → Write docs/reports/PHASE-M0-GOVERNANCE.md
-22. → PO reviews all documents
-23. → Git checkpoint (pending PO acceptance)
+
+### M1A — Security fixes (no new dependencies — IN PROGRESS)
+1. -> Add server-side price validation + Zod to app/api/checkout/route.ts (GAP-010)
+2. -> Fix STRIPE_WEBHOOK_SECRET null guard in app/api/webhook/route.ts (GAP-003)
+3. -> Add /shop to data/navigation.ts (GAP-014)
+4. -> Remove @stripe/stripe-js from package.json (GAP-017)
+5. -> Add rate limiting to app/api/checkout/route.ts (GAP-011)
+
+### M1B — Supabase setup (BLOCKED: owner must create Supabase project)
+6. Install @supabase/ssr, @supabase/supabase-js
+7. Create lib/supabase/client.ts, server.ts, admin.ts
+8. Write and apply migrations (contact_messages, event_registrations, card_orders, card_order_responses, orders, order_items, newsletter_subscribers)
+9. Enable RLS; seed static data
+
+### M1C — Auth (depends on M1B)
+10. Create app/(admin)/login/page.tsx
+11. Add middleware.ts protecting /admin/*
+
+### M1D — Email wiring + form backends (depends on M1B; keys rotated)
+12. Install resend SDK
+13. Create lib/email/resend.ts + templates
+14. Wire all four form API routes
+15. Wire webhook fulfillment + digital download delivery
+16. Wire form components to API routes
+17. Run P0 tests (T-001 through T-008)
+18. Git checkpoint + push
 
 ---
 
 ## Recovery Checkpoint
-Last verified step: Step 18 (this file written)
-Changed files: docs/ directory (all governance documents)
-Last command/results: toolkit installed and verified; branch created; extractor run
-Remaining steps: Steps 19–23
-Blockers: PO acceptance required before Git checkpoint
-Next safe action: Write remaining documents; present for PO review
-Report path: docs/reports/PHASE-M0-GOVERNANCE.md (pending)
+Last verified step: M1A starting — step 1 not yet begun
+Changed files: none yet
+Last command/results: git push origin governance/onboarding — SUCCESS (c71f6e0)
+Remaining steps: M1A steps 1-5, then M1B-D pending Supabase account
+Blockers: M1B-D blocked until owner creates Supabase project and rotates Resend/MailerLite keys
+Next safe action: Implement M1A step 1 — server-side price validation
+Report path: docs/reports/PHASE-M1-REPORT.md (pending)
 Last updated: 2025-07-15
