@@ -56,6 +56,8 @@ const labelStyle: React.CSSProperties = {
 export default function MinistryPage() {
   const [form, setForm] = useState<CardForm>(emptyCardForm);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -63,10 +65,23 @@ export default function MinistryPage() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Wire to your backend / email service here
-    setSubmitted(true);
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/cards/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) throw new Error("Submission failed");
+      setSubmitted(true);
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const services = [
@@ -313,9 +328,15 @@ export default function MinistryPage() {
                         placeholder="Anything else Minister Taylor should know…"
                       />
                     </div>
+                    {error && (
+                      <p className="text-[0.78rem]" style={{ color: "#f87171", fontFamily: "var(--font-montserrat)" }}>
+                        {error}
+                      </p>
+                    )}
                     <button
                       type="submit"
-                      className="w-full sm:w-auto px-10 py-3.5 rounded-full font-semibold text-[0.78rem] tracking-[0.12em] uppercase transition-all duration-300 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5D58D]"
+                      disabled={submitting}
+                      className="w-full sm:w-auto px-10 py-3.5 rounded-full font-semibold text-[0.78rem] tracking-[0.12em] uppercase transition-all duration-300 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5D58D] disabled:opacity-50 disabled:cursor-not-allowed"
                       style={{
                         fontFamily: "var(--font-montserrat)",
                         background: "linear-gradient(135deg, #8B5E1A 0%, #C58A32 40%, #F5D58D 70%, #C58A32 100%)",
@@ -323,7 +344,7 @@ export default function MinistryPage() {
                         boxShadow: "0 4px 16px rgba(197,138,50,0.3)",
                       }}
                     >
-                      Submit Request
+                      {submitting ? "Submitting…" : "Submit Request"}
                     </button>
                   </form>
                 )}

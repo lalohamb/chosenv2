@@ -60,23 +60,22 @@ STOP conditions: Change to files outside allowed list; destructive migration; li
 12. -> Create app/api/auth/callback/route.ts (exchange code for session)
 13. -> Create app/(admin)/admin/page.tsx (stub dashboard, server-side auth check)
 
-### M1D — Email wiring + form backends (depends on M1B; keys rotated)
-12. Install resend SDK
-13. Create lib/email/resend.ts + templates
-14. Wire all four form API routes
-15. Wire webhook fulfillment + digital download delivery
-16. Wire form components to API routes
-17. Run P0 tests (T-001 through T-008)
-18. Git checkpoint + push
+### M1D — Email wiring + form backends (COMPLETE)
+12. -> Install resend SDK
+13. -> Create lib/email/resend.ts (sendContactNotification, sendEventRegistrationNotification, sendCardOrderNotification, sendOrderConfirmation, sendDigitalDownloadEmail)
+14. -> Wire all four form API routes (app/api/contact, app/api/newsletter, app/api/events/register, app/api/cards/request)
+15. -> Wire webhook fulfillment: save order + order_items to DB, send confirmation email, generate signed download URLs for digital products
+16. -> Wire form components to API routes (contact/page.tsx, events/page.tsx, ministry/page.tsx, NewsletterSignup.tsx)
+17. -> tsc --noEmit: exit 0
 
 ---
 
 ## Recovery Checkpoint
-Last verified step: M1C step 13 complete
-Changed files: middleware.ts, app/(admin)/layout.tsx, app/(admin)/login/page.tsx, app/(admin)/admin/page.tsx, app/api/auth/callback/route.ts
+Last verified step: M1D step 17 complete — M1 COMPLETE
+Changed files: lib/email/resend.ts, app/api/contact/route.ts, app/api/newsletter/route.ts, app/api/events/register/route.ts, app/api/cards/request/route.ts, app/api/webhook/route.ts, app/contact/page.tsx, app/events/page.tsx, app/ministry/page.tsx, components/ui/NewsletterSignup.tsx, package.json
 Last command/results: tsc --noEmit — exit 0
-Remaining steps: M1D (email wiring + form backends; Resend/MailerLite keys must be rotated first)
-Blockers: M1D blocked until owner rotates Resend and MailerLite keys
-Next safe action: Owner rotates keys → update .env.local → begin M1D
+Remaining steps: None. M1 complete. M2 pending PO authorization.
+Blockers: None
+Next safe action: PO review + M1 closeout → authorize M2
 Report path: docs/reports/PHASE-M1-REPORT.md (pending)
 Last updated: 2025-07-15

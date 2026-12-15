@@ -10,9 +10,18 @@ export default function NewsletterSignup() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
-    // Wire to your email provider (MailerLite, etc.) here
-    setStatus("success");
-    setEmail("");
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      if (!res.ok) throw new Error("Subscription failed");
+      setStatus("success");
+      setEmail("");
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -82,6 +91,10 @@ export default function NewsletterSignup() {
           >
             You&apos;re in! Welcome to the Definitely-Chosen community.
           </div>
+        ) : status === "error" ? (
+          <p className="text-[0.82rem]" style={{ color: "#f87171", fontFamily: "var(--font-montserrat)" }}>
+            Something went wrong. Please try again.
+          </p>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
             <label htmlFor="newsletter-email" className="sr-only">

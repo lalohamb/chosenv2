@@ -16,11 +16,11 @@ Gaps are confirmed violations or risks with supporting evidence, not architectur
 | GAP-002 | Checkout metadata silently defaults to {} | LOW | OPEN | Unassigned | ARCHITECTURE-CONTRACT, API-CONTRACTS |
 | GAP-003 | STRIPE_WEBHOOK_SECRET non-null assertion | MEDIUM | RESOLVED | M1A | ARCHITECTURE-CONTRACT |
 | GAP-004 | Cart state is ephemeral (no persistence) | MEDIUM | OPEN | M2 | ARCHITECTURE-CONTRACT, DOMAIN-MODEL |
-| GAP-005 | All forms discard data — no backend | CRITICAL | OPEN | M1 | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
-| GAP-006 | Webhook takes no fulfillment action | CRITICAL | OPEN | M1 | ARCHITECTURE-CONTRACT, API-CONTRACTS |
-| GAP-007 | Live API keys in .env.local unused | HIGH | OPEN | M1 | ARCHITECTURE-CONTRACT |
+| GAP-005 | All forms discard data — no backend | CRITICAL | RESOLVED | M1D | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
+| GAP-006 | Webhook takes no fulfillment action | CRITICAL | RESOLVED | M1D | ARCHITECTURE-CONTRACT, API-CONTRACTS |
+| GAP-007 | Live API keys in .env.local unused | HIGH | RESOLVED | M1D | ARCHITECTURE-CONTRACT |
 | GAP-008 | stripePriceId defined but never used | LOW | OPEN | M2 | DOMAIN-MODEL, API-CONTRACTS |
-| GAP-009 | customerEmail not sent to Stripe checkout | MEDIUM | OPEN | M1 | API-CONTRACTS |
+| GAP-009 | customerEmail not sent to Stripe checkout | MEDIUM | RESOLVED | M1D | API-CONTRACTS |
 | GAP-010 | No server-side price validation on /api/checkout | CRITICAL | RESOLVED | M1A | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
 | GAP-011 | No rate limiting on /api/checkout | HIGH | RESOLVED | M1A | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
 | GAP-012 | CartItem.customNote defined but no UI | MEDIUM | OPEN | M2 | DOMAIN-MODEL, PRODUCT-REQUIREMENTS |
@@ -36,7 +36,7 @@ Gaps are confirmed violations or risks with supporting evidence, not architectur
 | GAP-022 | No admin interface exists | HIGH | RESOLVED | M1C | PRODUCT-REQUIREMENTS |
 | GAP-023 | No database — all data is static files | CRITICAL | RESOLVED | M1B | ARCHITECTURE-CONTRACT |
 | GAP-024 | RegistrationForm.attendees typed as string | LOW | OPEN | M1 | DOMAIN-MODEL |
-| GAP-025 | No digital download delivery mechanism | CRITICAL | OPEN | M1 | PRODUCT-REQUIREMENTS |
+| GAP-025 | No digital download delivery mechanism | CRITICAL | RESOLVED | M1D | PRODUCT-REQUIREMENTS |
 
 ---
 

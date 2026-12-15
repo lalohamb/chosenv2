@@ -155,6 +155,8 @@ function RegistrationModal({
 }) {
   const [form, setForm] = useState<RegistrationForm>(emptyForm);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -162,10 +164,32 @@ function RegistrationModal({
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Wire to your backend / email service here
-    setSubmitted(true);
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/events/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          eventId: event.id,
+          firstName: form.firstName,
+          lastName: form.lastName,
+          email: form.email,
+          phone: form.phone,
+          attendees: Number(form.attendees),
+          dietaryNeeds: form.dietaryNeeds,
+          prayerRequest: form.prayerRequest,
+        }),
+      });
+      if (!res.ok) throw new Error("Submission failed");
+      setSubmitted(true);
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const inputStyle = {
@@ -310,9 +334,15 @@ function RegistrationModal({
                     placeholder="Share what you are believing God for…"
                   />
                 </div>
+                {error && (
+                  <p className="text-[0.78rem]" style={{ color: "#f87171", fontFamily: "var(--font-montserrat)" }}>
+                    {error}
+                  </p>
+                )}
                 <button
                   type="submit"
-                  className="w-full py-3.5 rounded-full font-semibold text-[0.78rem] tracking-[0.12em] uppercase transition-all duration-300 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5D58D] mt-2"
+                  disabled={submitting}
+                  className="w-full py-3.5 rounded-full font-semibold text-[0.78rem] tracking-[0.12em] uppercase transition-all duration-300 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5D58D] mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   style={{
                     fontFamily: "var(--font-montserrat)",
                     background: "linear-gradient(135deg, #8B5E1A 0%, #C58A32 40%, #F5D58D 70%, #C58A32 100%)",
@@ -320,7 +350,7 @@ function RegistrationModal({
                     boxShadow: "0 4px 16px rgba(197,138,50,0.3)",
                   }}
                 >
-                  Complete Registration
+                  {submitting ? "Submitting…" : "Complete Registration"}
                 </button>
               </form>
             )}
