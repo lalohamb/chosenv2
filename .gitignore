@@ -42,3 +42,10 @@ next-env.d.ts
 
 # Governance: local raw audit evidence
 /docs/audit-raw/
+
+# Governance toolkit distribution (installed into docs/governance/ — source not tracked)
+/00-AI-Assisted-Software-Governance-v2.3/
+/00-AI-Assisted-Software-Governance-v2.3.zip
+
+# Planning and requirements documents (reference only)
+/Definitely Chosen - User Requirements Analysis and Implementation v1.0.md
