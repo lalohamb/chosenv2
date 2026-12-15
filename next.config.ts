@@ -1,7 +1,5 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  partialPrefetching: true,
-};
+const nextConfig: NextConfig = {};
 
 export default nextConfig;
