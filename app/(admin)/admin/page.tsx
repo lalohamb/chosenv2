@@ -1,43 +1,59 @@
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { adminClient } from "@/lib/supabase/admin";
 
 export default async function AdminDashboard() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  if (!user) redirect("/admin/login");
+  const [orders, registrations, cards, subscribers] = await Promise.all([
+    adminClient.from("orders").select("id", { count: "exact", head: true }),
+    adminClient.from("event_registrations").select("id", { count: "exact", head: true }),
+    adminClient.from("card_orders").select("id", { count: "exact", head: true }),
+    adminClient.from("newsletter_subscribers").select("id", { count: "exact", head: true }),
+  ]);
+
+  const stats = [
+    { label: "Orders", count: orders.count ?? 0, href: "/admin/orders" },
+    { label: "Registrations", count: registrations.count ?? 0, href: "/admin/registrations" },
+    { label: "Card Requests", count: cards.count ?? 0, href: "/admin/cards" },
+    { label: "Subscribers", count: subscribers.count ?? 0, href: "/admin/subscribers" },
+  ];
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center px-4"
-      style={{ background: "linear-gradient(160deg, #08080B 0%, #41204F 60%, #08080B 100%)" }}
-    >
-      <div className="text-center">
-        <p
-          className="text-[0.6rem] tracking-[0.3em] uppercase mb-3"
-          style={{ color: "#C58A32", fontFamily: "var(--font-montserrat)" }}
-        >
-          Definitely-Chosen Ministries
+    <>
+      <div style={{ marginBottom: "2rem" }}>
+        <p style={{ fontSize: "0.6rem", letterSpacing: "0.3em", textTransform: "uppercase", color: "#C58A32", marginBottom: "0.5rem" }}>
+          Overview
         </p>
-        <h1
-          className="text-2xl font-light tracking-[0.1em] uppercase text-[#F5F4F3] mb-2"
-          style={{ fontFamily: "var(--font-montserrat)" }}
-        >
-          Admin Dashboard
+        <h1 style={{ fontSize: "1.5rem", fontWeight: 300, letterSpacing: "0.1em", textTransform: "uppercase", color: "#F5F4F3" }}>
+          Dashboard
         </h1>
-        <p
-          className="text-[0.82rem] mb-8"
-          style={{ color: "rgba(217,202,184,0.7)", fontFamily: "var(--font-montserrat)" }}
-        >
-          Signed in as <strong style={{ color: "#F5D58D" }}>{user.email}</strong>
-        </p>
-        <p
-          className="text-[0.75rem]"
-          style={{ color: "rgba(217,202,184,0.4)", fontFamily: "var(--font-montserrat)" }}
-        >
-          Full dashboard coming in M2.
+        <p style={{ fontSize: "0.75rem", color: "rgba(217,202,184,0.5)", marginTop: "0.25rem" }}>
+          Signed in as {user?.email}
         </p>
       </div>
-    </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "1rem" }}>
+        {stats.map(({ label, count, href }) => (
+          <a
+            key={label}
+            href={href}
+            style={{
+              display: "block",
+              padding: "1.5rem",
+              borderRadius: "0.75rem",
+              background: "rgba(255,255,255,0.03)",
+              border: "1px solid rgba(197,138,50,0.2)",
+              textDecoration: "none",
+            }}
+          >
+            <p style={{ fontSize: "2rem", fontWeight: 300, color: "#F5D58D", marginBottom: "0.5rem" }}>{count}</p>
+            <p style={{ fontSize: "0.65rem", letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(217,202,184,0.6)" }}>
+              {label}
+            </p>
+          </a>
+        ))}
+      </div>
+    </>
   );
 }

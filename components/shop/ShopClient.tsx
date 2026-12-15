@@ -1,22 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { ShoppingBag, Plus, Minus, X, Download, BookOpen } from "lucide-react";
+import { ShoppingBag, Plus, Minus, X, Download } from "lucide-react";
 import { products, productLines, type Product } from "@/data/products";
 import SectionHeading from "@/components/ui/SectionHeading";
-
-interface CartItem extends Product {
-  quantity: number;
-  customNote?: string;
-}
+import { useCart, type CartItem } from "@/lib/cart/useCart";
 
 function ProductCard({
   product,
   onAdd,
 }: {
   product: Product;
-  onAdd: (p: Product) => void;
+  onAdd: (p: Product, note?: string) => void;
 }) {
+  const [note, setNote] = useState("");
+
   const categoryIcon = {
     apparel: "👕",
     spiritual: "🙏",
@@ -32,7 +30,6 @@ function ProductCard({
         border: "1px solid rgba(197,138,50,0.18)",
       }}
     >
-      {/* Image placeholder / category icon */}
       <div
         className="flex items-center justify-center h-40 text-5xl"
         style={{
@@ -64,12 +61,27 @@ function ProductCard({
         </p>
 
         {product.customizable && (
-          <p
-            className="text-[0.62rem] tracking-[0.15em] uppercase mb-3 flex items-center gap-1"
-            style={{ color: "rgba(197,138,50,0.7)", fontFamily: "var(--font-montserrat)" }}
-          >
-            ✦ Custom &amp; Prayer-Covered
-          </p>
+          <>
+            <p
+              className="text-[0.62rem] tracking-[0.15em] uppercase mb-2 flex items-center gap-1"
+              style={{ color: "rgba(197,138,50,0.7)", fontFamily: "var(--font-montserrat)" }}
+            >
+              ✦ Custom &amp; Prayer-Covered
+            </p>
+            <textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Size, color, personalization notes…"
+              rows={2}
+              className="mb-3 text-[0.75rem] rounded-lg px-3 py-2 resize-none outline-none focus-visible:ring-1 focus-visible:ring-[#C58A32]"
+              style={{
+                background: "rgba(255,255,255,0.04)",
+                border: "1px solid rgba(197,138,50,0.25)",
+                color: "#F5F4F3",
+                fontFamily: "var(--font-montserrat)",
+              }}
+            />
+          </>
         )}
 
         {product.category === "digital" && (
@@ -95,7 +107,7 @@ function ProductCard({
             ${product.price}
           </span>
           <button
-            onClick={() => onAdd(product)}
+            onClick={() => onAdd(product, note || undefined)}
             className="flex items-center gap-2 px-4 py-2 rounded-full text-[0.72rem] font-semibold tracking-[0.1em] uppercase transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5D58D]"
             style={{
               fontFamily: "var(--font-montserrat)",
@@ -193,6 +205,14 @@ function CartDrawer({
                   >
                     ${item.price} each
                   </p>
+                  {item.customNote && (
+                    <p
+                      className="text-[0.68rem] mt-1 italic"
+                      style={{ color: "rgba(217,202,184,0.5)", fontFamily: "var(--font-montserrat)" }}
+                    >
+                      {item.customNote}
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <button
@@ -285,40 +305,18 @@ function CartDrawer({
 
 export default function ShopClient() {
   const [activeFilter, setActiveFilter] = useState("All");
-  const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const { cart, addToCart, updateQty, removeItem, cartCount } = useCart();
 
   const filtered =
     activeFilter === "All"
       ? products
       : products.filter((p) => p.line === activeFilter);
 
-  const addToCart = (product: Product) => {
-    setCart((prev) => {
-      const existing = prev.find((i) => i.id === product.id);
-      if (existing) {
-        return prev.map((i) =>
-          i.id === product.id ? { ...i, quantity: i.quantity + 1 } : i
-        );
-      }
-      return [...prev, { ...product, quantity: 1 }];
-    });
+  const handleAdd = (product: Product, note?: string) => {
+    addToCart(product, note);
     setCartOpen(true);
-  };
-
-  const updateQty = (id: string, qty: number) => {
-    if (qty < 1) {
-      removeItem(id);
-      return;
-    }
-    setCart((prev) =>
-      prev.map((i) => (i.id === id ? { ...i, quantity: qty } : i))
-    );
-  };
-
-  const removeItem = (id: string) => {
-    setCart((prev) => prev.filter((i) => i.id !== id));
   };
 
   const handleCheckout = async () => {
@@ -328,10 +326,7 @@ export default function ShopClient() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: cart.map((item) => ({
-            id: item.id,
-            quantity: item.quantity,
-          })),
+          items: cart.map((item) => ({ id: item.id, quantity: item.quantity })),
         }),
       });
       const data = await res.json();
@@ -339,20 +334,17 @@ export default function ShopClient() {
         window.location.href = data.url;
       } else {
         console.error("Checkout error:", data.error);
-        alert("Checkout error. Please try again.");
       }
-    } catch {
-      alert("Something went wrong. Please try again.");
+    } catch (err) {
+      console.error("Checkout failed:", err);
     } finally {
       setCheckoutLoading(false);
     }
   };
 
-  const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
-
   return (
     <>
-      {/* Cart toggle button */}
+      {/* Cart toggle */}
       <div className="flex justify-end mb-8">
         <button
           onClick={() => setCartOpen(true)}
@@ -408,7 +400,7 @@ export default function ShopClient() {
       {/* Product grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {filtered.map((product) => (
-          <ProductCard key={product.id} product={product} onAdd={addToCart} />
+          <ProductCard key={product.id} product={product} onAdd={handleAdd} />
         ))}
       </div>
 

@@ -15,7 +15,7 @@ Gaps are confirmed violations or risks with supporting evidence, not architectur
 | GAP-001 | Event price/isFree inconsistency | MEDIUM | OPEN | Unassigned | ARCHITECTURE-CONTRACT, DOMAIN-MODEL |
 | GAP-002 | Checkout metadata silently defaults to {} | LOW | OPEN | Unassigned | ARCHITECTURE-CONTRACT, API-CONTRACTS |
 | GAP-003 | STRIPE_WEBHOOK_SECRET non-null assertion | MEDIUM | RESOLVED | M1A | ARCHITECTURE-CONTRACT |
-| GAP-004 | Cart state is ephemeral (no persistence) | MEDIUM | OPEN | M2 | ARCHITECTURE-CONTRACT, DOMAIN-MODEL |
+| GAP-004 | Cart state is ephemeral (no persistence) | MEDIUM | RESOLVED | M2B | ARCHITECTURE-CONTRACT, DOMAIN-MODEL |
 | GAP-005 | All forms discard data — no backend | CRITICAL | RESOLVED | M1D | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
 | GAP-006 | Webhook takes no fulfillment action | CRITICAL | RESOLVED | M1D | ARCHITECTURE-CONTRACT, API-CONTRACTS |
 | GAP-007 | Live API keys in .env.local unused | HIGH | RESOLVED | M1D | ARCHITECTURE-CONTRACT |
@@ -23,7 +23,7 @@ Gaps are confirmed violations or risks with supporting evidence, not architectur
 | GAP-009 | customerEmail not sent to Stripe checkout | MEDIUM | RESOLVED | M1D | API-CONTRACTS |
 | GAP-010 | No server-side price validation on /api/checkout | CRITICAL | RESOLVED | M1A | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
 | GAP-011 | No rate limiting on /api/checkout | HIGH | RESOLVED | M1A | ARCHITECTURE-CONTRACT, PRODUCT-REQUIREMENTS |
-| GAP-012 | CartItem.customNote defined but no UI | MEDIUM | OPEN | M2 | DOMAIN-MODEL, PRODUCT-REQUIREMENTS |
+| GAP-012 | CartItem.customNote defined but no UI | MEDIUM | RESOLVED | M2C | DOMAIN-MODEL, PRODUCT-REQUIREMENTS |
 | GAP-013 | Product and event IDs are slugs not UUIDs | LOW | OPEN | M2 | DOMAIN-MODEL |
 | GAP-014 | /shop absent from primary navigation | LOW | RESOLVED | M1A | DOMAIN-MODEL |
 | GAP-015 | No analytics integration | LOW | OPEN | M3 | BUSINESS-CHARTER |

@@ -35,20 +35,21 @@ STOP conditions: Change to files outside allowed list; destructive migration on 
 
 ## Implementation Steps
 
-### M2A — Admin dashboard views (read-only)
-1. Extend app/(admin)/admin/page.tsx — nav links to sub-sections
-2. app/(admin)/orders/page.tsx — list orders + order_items from DB
-3. app/(admin)/registrations/page.tsx — list event_registrations from DB
-4. app/(admin)/cards/page.tsx — list card_orders from DB
-5. app/(admin)/subscribers/page.tsx — list newsletter_subscribers from DB
+### M2A — Admin dashboard views (COMPLETE)
+1. -> Extend app/(admin)/layout.tsx — sidebar nav, auth check
+2. -> app/(admin)/admin/page.tsx — counts dashboard with links
+3. -> app/(admin)/orders/page.tsx — orders + order_items table
+4. -> app/(admin)/registrations/page.tsx — event registrations table
+5. -> app/(admin)/cards/page.tsx — card requests table
+6. -> app/(admin)/subscribers/page.tsx — newsletter subscribers table
 
-### M2B — Cart persistence (GAP-004)
-6. lib/cart/useCart.ts — localStorage-backed cart hook replacing ephemeral state
-7. Update components/shop/ShopClient.tsx to use persistent cart
+### M2B — Cart persistence (COMPLETE)
+7. -> lib/cart/useCart.ts — localStorage-backed cart hook
+8. -> components/shop/ShopClient.tsx — uses useCart hook
 
-### M2C — customNote UI (GAP-012)
-8. Add customNote textarea to ShopClient for customizable products
-9. Pass customNote through checkout metadata to Stripe session
+### M2C — customNote UI (COMPLETE)
+9. -> customNote textarea added to ProductCard for customizable products
+10. -> customNote displayed in CartDrawer and passed through checkout
 
 ### M2D — stripePriceId wiring (GAP-008)
 10. Evaluate whether to use Stripe Price IDs or continue with price_data
@@ -64,11 +65,11 @@ STOP conditions: Change to files outside allowed list; destructive migration on 
 ---
 
 ## Recovery Checkpoint
-Last verified step: M2 not yet started
-Changed files: none yet
-Last command/results: M1 closeout commit pending
-Remaining steps: M2A through M2E
+Last verified step: M2C step 10 complete
+Changed files: app/(admin)/layout.tsx, app/(admin)/admin/page.tsx, app/(admin)/orders/page.tsx, app/(admin)/registrations/page.tsx, app/(admin)/cards/page.tsx, app/(admin)/subscribers/page.tsx, lib/cart/useCart.ts, components/shop/ShopClient.tsx
+Last command/results: tsc --noEmit — exit 0
+Remaining steps: M2D (stripePriceId decision), M2E (product/event management)
 Blockers: None
-Next safe action: Begin M2A — extend admin dashboard with nav + read-only views
+Next safe action: M2D — document stripePriceId decision, then M2E admin CRUD
 Report path: docs/reports/PHASE-M2-REPORT.md (pending)
 Last updated: 2025-07-15
