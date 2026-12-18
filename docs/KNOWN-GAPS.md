@@ -43,6 +43,8 @@ Last reviewed: 2025-07-15
 | GAP-031 | No admin pages for new M6 tables | HIGH | OPEN | M7 | devotionals, devotional_subscribers, prayer_card_requests, donations have no admin UI |
 | GAP-032 | YouTube + TikTok footer URLs are placeholders | LOW | OPEN | M8 | Real handles not yet confirmed by owner |
 | GAP-033 | Mobile nav missing aria-live announcement | LOW | OPEN | M7 | Accessibility: screen readers not notified on open/close |
+| GAP-034 | /donate BACK tab always navigates to / not previous page | LOW | ACCEPTED RISK | M8 | router.back() caused black flash; router.push('/') used instead |
+| GAP-035 | /donate slide-out exit animation removed | LOW | ACCEPTED RISK | M8 | Exit animation caused black screen; removed pending proper solution |
 
 ---
 

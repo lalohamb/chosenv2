@@ -4,7 +4,7 @@ Status: IN PROGRESS
 Owner authorization reference and date: PO authorized M6 (session) 2025-07-15
 Roadmap revision: DEVELOPMENT-ROADMAP.md (updated 2025-07-15)
 Starting branch/SHA: main / 56b0411
-Current SHA: 1b03fec
+Current SHA: c75d1b0
 
 ---
 
@@ -44,8 +44,13 @@ New migrations: 20250715000003_devotionals.sql, 20250715000004_prayer_card_reque
 14. ✅ components/layout/MobileNavigation.tsx — full-screen overlay, staggered Cormorant links, morphing hamburger
 15. ✅ components/ui/SiteFooter.tsx — 4-column layout (brand + 3 nav cols), 4 social icons, compact design
 
-### M6E — Build Fix (COMPLETE)
-16. ✅ app/api/donate/route.ts — Stripe API version updated to 2026-10-28.endive
+### M6F — Donate Page UX + GiveTab Transition (COMPLETE)
+17. ✅ app/donate/page.tsx — standalone page (no header/footer), full-screen layout, slide-in animation on mount
+18. ✅ components/ui/GiveTab.tsx — GIVE tab (right edge, all pages except /donate), BACK tab (left edge, /donate only), slide-in transition from right on navigate to /donate
+19. ✅ app/layout.tsx — GiveTab rendered globally via root layout
+20. ✅ Stripe API version fix — 2026-10-28.endive
+21. ✅ BACK tab navigates to / (not router.back()) to prevent black flash
+22. ✅ Exit animation removed from BACK to prevent black screen during navigation
 
 ---
 
@@ -73,7 +78,6 @@ New migrations: 20250715000003_devotionals.sql, 20250715000004_prayer_card_reque
 - [ ] Add prayer_card_requests migration columns for occasion, whatTheyMeanToYou, messageTheme, specialInstructions to DB (currently only prayer_focus and personal_message stored)
 
 ### /donate
-- [ ] Add real Stripe product/price ID for donations (currently uses price_data inline)
 - [ ] Add donation confirmation email via Resend on webhook checkout.session.completed
 - [ ] Add donations table in Supabase to record completed donations
 - [ ] Add admin page at /admin/donations to view donation history
@@ -82,6 +86,10 @@ New migrations: 20250715000003_devotionals.sql, 20250715000004_prayer_card_reque
 - [ ] Add JSON-LD structured data (DonateAction schema)
 - [ ] Add /donate to sitemap.ts
 - [ ] Verify Stripe test → live key switch before launch
+- [x] ~~Standalone page (no header/footer)~~ — DONE
+- [x] ~~GIVE tab on right edge~~ — DONE
+- [x] ~~BACK tab on left edge~~ — DONE
+- [x] ~~Slide-in transition from right~~ — DONE
 
 ### /about
 - [ ] Replace placeholder profile photo path with final approved image if different
@@ -107,9 +115,9 @@ New migrations: 20250715000003_devotionals.sql, 20250715000004_prayer_card_reque
 ---
 
 ## Recovery Checkpoint
-Last verified step: Stripe API version fix pushed — build passes on Coolify
-Changed files: See M6A–M6E above
-Last command/results: git push origin main — SHA 1b03fec
+Last verified step: BACK tab black flash fixed — navigates to / directly, no exit animation
+Changed files: components/ui/GiveTab.tsx, app/donate/page.tsx, app/layout.tsx
+Last command/results: git push origin main — SHA c75d1b0
 Remaining steps: Run migrations in Supabase dashboard (20250715000003, 20250715000004), complete remaining tasks per page above
 Blockers: None currently
 Next safe action: Run Supabase migrations → complete admin pages for new tables → M6 closeout report

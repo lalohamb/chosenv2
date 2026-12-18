@@ -65,10 +65,10 @@ Status: PARTIALLY IMPLEMENTED — ⚠️ GAP-026 (static data, not DB-driven), �
 
 ### Feature: Donations
 Business purpose: Allow supporters to sow financially into the ministry.
-User flow: /donate → select preset or custom amount → optional note → Stripe Checkout → success state
+User flow: Click GIVE tab (right edge, any page) → /donate slides in from right → select amount → optional note → Stripe Checkout → success state. BACK tab (left edge) returns to home.
 Required data: amount (cents), optional note
 Success condition: Stripe session created; payment completed; donor receives confirmation email; donation recorded in DB
-Status: PARTIALLY IMPLEMENTED — ⚠️ GAP-027 (no webhook handler, no DB record, no confirmation email)
+Status: PARTIALLY IMPLEMENTED — ⚠️ GAP-027 (no webhook handler, no DB record, no confirmation email). Slide-in transition works. BACK navigates to / (GAP-034).
 
 ### Feature: Event Registration
 Status: IMPLEMENTED — registrations saved to DB, confirmation emails sent.

@@ -33,7 +33,9 @@ Add missing public-facing pages identified in the M5 gap analysis, redesign the 
 | `app/prayer-card/page.tsx` | Prayer card request with delivery method selector |
 | `app/api/prayer-card/route.ts` | Zod discriminated union, DB insert, email notification |
 | `supabase/migrations/20250715000004_prayer_card_requests.sql` | prayer_card_requests table |
-| `app/donate/page.tsx` | Donation page with preset + custom amounts |
+| `app/donate/page.tsx` | Standalone page (no header/footer), full-screen layout, slide-in CSS animation on mount, BACK tab rendered via GiveTab |
+| `components/ui/GiveTab.tsx` | NEW — GIVE tab (right edge, hidden on /donate) + BACK tab (left edge, /donate only) + slide-in transition |
+| `app/layout.tsx` | GiveTab added to root layout for global rendering |
 | `app/api/donate/route.ts` | Stripe Checkout session creation |
 
 ### Modified Files
