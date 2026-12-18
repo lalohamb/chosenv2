@@ -1,152 +1,172 @@
 # DOMAIN MODEL
-Status: DRAFT — pending Product Owner acceptance
-Baseline SHA: 97cfac7cdac38a7216f92f5355ebb6da722ed982
-Branch: governance/onboarding
-Evidence paths: data/products.ts, data/events.ts, data/testimonials.ts, data/navigation.ts, components/shop/ShopClient.tsx, app/api/checkout/route.ts
+Status: UPDATED — 2025-07-15
+Current SHA: 0dbcf1a
+Branch: main
 
 ---
 
 ## Entity Relationship
 
 ```
-Product (static file)
+Product (DB + static file)
   └──< CartItem (ephemeral browser state)
          └──> StripeCheckoutSession (Stripe-owned)
-                └──> StripePaymentIntent (Stripe-owned)
+                └──> Order (DB)
+                       └──< OrderItem (DB)
 
-MinistryEvent (static file)
-  └──< RegistrationForm (ephemeral — discarded on submit)
+MinistryEvent (DB + static file)
+  └──< EventRegistration (DB)
 
-Testimonial (static file)
-NavItem (static file)
+Devotional (DB — static in page, GAP-026)
+DevotionalSubscriber (DB)
+
+PrayerCardRequest (DB)
+PrayerRequest (DB)
+SpeakingInquiry (DB)
+CardOrder (DB)
+
+Testimonial (DB — seeded from static)
+NewsletterSubscriber (DB)
+Donation (Stripe-owned — ⚠️ GAP-027: not yet in DB)
 ```
-
-No database. No persistent application-owned entities beyond static data files.
 
 ---
 
 ## Product
 
-Defined in: data/products.ts
-Interface: `Product`
-
-| Field | Type | Mutable | Immutable | Notes |
-|---|---|---|---|---|
-| id | string slug (e.g. "chosen-tshirt") | — | ✓ deploy-time | App-owned. NOT a UUID. ❌ GAP-013 |
-| name | string | — | ✓ deploy-time | |
-| line | string | — | ✓ deploy-time | Chosen / Chosen Woman / Chosen Disciples / Books / Prayer CD Series |
-| price | number (USD) | — | ✓ deploy-time | No runtime mutability |
-| description | string | — | ✓ deploy-time | |
-| category | "apparel"\|"spiritual"\|"book"\|"digital" | — | ✓ deploy-time | |
-| customizable | boolean | — | ✓ deploy-time | 8 of 14 products are customizable |
-| stripePriceId | string | — | ✓ deploy-time | ❌ GAP-008 — defined but never used in any code path |
-| image | string (optional) | — | ✓ deploy-time | Optional; no product currently has a value |
-
-Internal ID type: string slug
-Owned by: Application (static file)
-External mappings: stripePriceId field exists but is unused. Stripe product/price objects are created dynamically at checkout via price_data, not by referencing this ID.
-
-❌ GAP-013: Primary key is a human-readable slug, not a UUID.
-❌ GAP-008: stripePriceId values appear to be placeholder strings, not real Stripe Price IDs.
-❌ GAP: image field is optional and empty on all 14 products. Product cards render emoji icons.
+Defined in: data/products.ts + supabase products table
+14 products across 5 lines: Chosen, Chosen Woman, Chosen Disciples, Books, Prayer CD Series
+Categories: apparel, spiritual, book, digital
+⚠️ GAP-008: stripePriceId defined but unused — Stripe uses price_data (inline) at checkout
+⚠️ GAP-013: IDs are string slugs, not UUIDs
 
 ---
 
 ## CartItem (ephemeral)
 
-Defined in: components/shop/ShopClient.tsx
-Interface: `CartItem extends Product`
-
-| Field | Type | Notes |
-|---|---|---|
-| ...Product fields | inherited | |
-| quantity | number | Min 1 enforced by updateQty |
-| customNote | string (optional) | ❌ GAP-012 — defined but no UI exists to collect it |
-
+Extends Product + quantity + customNote
 Owned by: Browser (React useState)
-Persistence: None — destroyed on page refresh
-External mappings: Serialized to POST /api/checkout as {name, description, price, quantity} — id and stripePriceId NOT sent to Stripe.
-
-❌ GAP-012: customNote defined in interface but no UI. 8 of 14 products are customizable with no capture mechanism.
-❌ GAP-004: Cart destroyed on page refresh.
+Persistence: None — destroyed on page refresh ❌ GAP-004
 
 ---
 
 ## MinistryEvent
 
-Defined in: data/events.ts
-Interface: `MinistryEvent`
-
-| Field | Type | Mutable | Immutable | Notes |
-|---|---|---|---|---|
-| id | string slug | — | ✓ deploy-time | App-owned. NOT a UUID. ❌ GAP-013 |
-| title | string | — | ✓ deploy-time | |
-| subtitle | string (optional) | — | ✓ deploy-time | |
-| date | string (ISO date) | — | ✓ deploy-time | |
-| time | string | — | ✓ deploy-time | |
-| location | string | — | ✓ deploy-time | |
-| address | string | — | ✓ deploy-time | |
-| description | string | — | ✓ deploy-time | |
-| isFree | boolean | — | ✓ deploy-time | |
-| price | number (optional) | — | ✓ deploy-time | ❌ GAP-001: q1-2026 has isFree:false, price:0 |
-| capacity | number | — | ✓ deploy-time | |
-| stripePriceId | string (optional) | — | ✓ deploy-time | Defined but unused |
-
-Internal ID type: string slug
-Owned by: Application (static file)
-External mappings: stripePriceId defined but no event payment flow implemented.
-
-❌ GAP: Event registration collects attendee data but discards it. No confirmation email, no capacity enforcement, no registration record.
+Defined in: data/events.ts + supabase events table
+2 seeded events. Fields: id, title, subtitle, date, time, location, address, description, isFree, price, capacity, stripePriceId, active
 
 ---
 
-## RegistrationForm (ephemeral)
+## EventRegistration
 
-Defined in: app/events/page.tsx
-Interface: `RegistrationForm`
-
-Fields: firstName, lastName, email, phone, attendees (string "1"–"5"), dietaryNeeds, prayerRequest
-Owned by: Browser (React useState in RegistrationModal)
-Persistence: None
-
-❌ GAP-024: attendees is typed as string (select value), not number.
+Table: event_registrations
+Fields: id, event_id, event_title, first_name, last_name, email, phone, attendees, dietary_needs, prayer_request, created_at
+RLS: service role only
 
 ---
 
-## CardForm (ephemeral)
+## Order + OrderItem
 
-Defined in: app/ministry/page.tsx
-Interface: `CardForm`
+Table: orders, order_items
+Created by: /api/webhook on checkout.session.completed
+Fields (orders): id, stripe_session_id, customer_email, amount_total, currency, status, created_at
+Fields (order_items): id, order_id, product_id, product_name, quantity, unit_price, category
 
-Fields: yourName, yourEmail, recipientName, occasion, relationship, whatTheyMeanToYou, messageTheme, specialInstructions
-Owned by: Browser (React useState)
-Persistence: None
+---
+
+## Devotional
+
+Table: devotionals
+Fields: id (uuid), title, scripture, body, published_at, created_at
+RLS: public read, service role write
+⚠️ GAP-026: Page currently uses static hardcoded data — not fetching from this table yet
+⚠️ GAP-031: No admin UI to create/edit/publish devotionals
+
+---
+
+## DevotionalSubscriber
+
+Table: devotional_subscribers
+Fields: id (uuid), first_name, email (unique), created_at
+RLS: anon insert, service role read
+Collected via: /devotionals subscribe form → /api/devotionals/subscribe
+⚠️ GAP-031: No admin UI to view subscribers
+⚠️ TODO: MailerLite sync not yet wired
+
+---
+
+## PrayerCardRequest
+
+Table: prayer_card_requests
+Fields: id, sender_name, sender_email, sender_phone, recipient_name, relationship, delivery_method (email|sms|mail), recipient_email, recipient_phone, recipient_address, recipient_city, recipient_state, recipient_zip, prayer_focus, personal_message, status, created_at
+RLS: anon insert, service role read
+⚠️ GAP-028: 4 fields collected in form but NOT in DB — occasion, what_they_mean_to_you, message_theme, special_instructions
+⚠️ GAP-031: No admin UI to view/manage prayer card requests
+
+---
+
+## PrayerRequest
+
+Table: prayer_requests
+Fields: id, name, email, phone, request, is_private (default true), created_at
+RLS: service role only
+Collected via: /contact (subject = "Prayer Request") → /api/prayer
+
+---
+
+## SpeakingInquiry
+
+Table: speaking_inquiries
+Fields: id, name, email, phone, organization, event_type, event_date, location, audience_size, message, status (default 'new'), created_at
+RLS: service role only
+
+---
+
+## CardOrder
+
+Table: card_orders
+Fields: id, your_name, your_email, recipient_name, occasion, relationship, what_they_mean, message_theme, special_instructions, status (default 'pending'), created_at
+RLS: service role only
+Note: This is the original physical greeting card. Separate from PrayerCardRequest.
 
 ---
 
 ## Testimonial
 
-Defined in: data/testimonials.ts
-Interface: `Testimonial`
+Table: testimonials
+Fields: id, name, product, quote, approved (default false), created_at
+RLS: anon insert, service role read/approve
+6 seeded testimonials (approved: true)
 
-| Field | Type | Notes |
-|---|---|---|
-| id | string slug ("t1"–"t6") | App-owned. NOT a UUID. |
-| name | string | Anonymized (e.g. "Sister M.W.") |
-| product | string (optional) | Product name reference — not a foreign key |
-| quote | string | |
+---
 
-Owned by: Application (static file)
-No admin interface for testimonial management exists.
+## NewsletterSubscriber
+
+Table: newsletter_subscribers
+Fields: id, email (unique), source (default 'website'), created_at
+RLS: anon insert, service role read
+
+---
+
+## Donation
+
+Owned by: Stripe (Checkout Session)
+⚠️ GAP-027: No donations table in DB — completed donations not recorded
+⚠️ GAP-027: No webhook handler case for donation sessions
+Fields needed (future): id, stripe_session_id, customer_email, amount, note, created_at
 
 ---
 
 ## NavItem
 
 Defined in: data/navigation.ts
-Interface: `NavItem`
+Current items: Home, About, Ministry, Prayer Request, Teaching, Devotionals, Events, Resources, Shop, Contact
+Note: "Prayer Card" renamed to "Prayer Request" in M6
 
-Fields: label (string), href (string)
-Owned by: Application (static file)
+---
 
-❌ GAP-014: /shop is in SiteFooter.tsx nav but NOT in navItems. Navigation is inconsistent between header and footer.
+## Header / Navigation
+
+SiteHeader: Split nav — left half / centered logo / right half + Give CTA pill
+MobileNavigation: Full-screen overlay with staggered Cormorant serif links
+SiteFooter: 4-column — brand+socials / Home+Ministry+Teaching / PrayerCard+Devotionals+Resources / About+Events+Shop+Donate+Contact

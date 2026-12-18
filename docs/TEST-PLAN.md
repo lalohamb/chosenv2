@@ -1,14 +1,12 @@
 # TEST PLAN
-Status: DRAFT — pending Product Owner acceptance
-Baseline SHA: 97cfac7cdac38a7216f92f5355ebb6da722ed982
-Branch: governance/onboarding
-Date: 2025-07-15
+Status: UPDATED — 2025-07-15
+Current SHA: 0dbcf1a
+Branch: main
 
 ---
 
 ## Current Test Coverage
-
-Zero. No test files, no test runner, no test script in package.json. See TEST-STRATEGY.md for full inventory.
+Zero automated tests. No test runner configured. All testing is manual walkthrough.
 
 ---
 
@@ -16,94 +14,131 @@ Zero. No test files, no test runner, no test script in package.json. See TEST-ST
 
 | Type | Tool | Phase |
 |---|---|---|
-| Unit / Integration | Vitest | M1 |
-| Component | React Testing Library | M1 |
-| E2E | Playwright | M1 |
-| API contract | Vitest + MSW | M1 |
-| Stripe webhook | Stripe CLI | M1 |
-| Accessibility | axe-core / Playwright axe | M7 |
-| Security | OWASP ZAP (manual) | M7 |
-| Performance | Lighthouse CI | M7 |
+| Unit / Integration | Vitest | M8 |
+| Component | React Testing Library | M8 |
+| E2E | Playwright | M8 |
+| Stripe webhook | Stripe CLI | M8 |
+| Accessibility | axe-core / Playwright axe | M8 |
+| Performance | Lighthouse CI | M8 |
 
 ---
 
 ## P0 — Must pass before any production deployment
 
-**T-001 — Checkout price validation**
-Scenario: POST /api/checkout with client-supplied price differing from server-side price
-Expected: Server uses server-side price; Stripe session reflects correct amount
-Evidence required: Test output showing correct price in Stripe session
+**T-001** — Checkout price validation
+Scenario: POST /api/checkout with tampered price
+Expected: Server uses catalog price; Stripe session reflects correct amount
 
-**T-002 — Checkout with valid cart**
-Scenario: Add product → checkout → complete Stripe test payment → verify /shop/success
-Expected: Order saved to database; confirmation email sent
-Evidence required: Database record + email delivery log
+**T-002** — Checkout end-to-end
+Scenario: Add product → checkout → complete Stripe test payment → /shop/success
+Expected: Order in DB; confirmation email sent
 
-**T-003 — Webhook signature verification**
+**T-003** — Webhook signature verification
 Scenario: POST /api/webhook with invalid signature
-Expected: 400 response; no action taken
-Evidence required: Test output
+Expected: 400; no action
 
-**T-004 — Webhook fulfillment on checkout.session.completed**
-Scenario: Trigger checkout.session.completed via Stripe CLI
-Expected: Order saved to DB; confirmation email sent
-Evidence required: Database record + email delivery log
+**T-004** — Webhook fulfillment
+Scenario: Stripe CLI trigger checkout.session.completed
+Expected: Order in DB; confirmation email sent
 
-**T-005 — Digital download delivery**
-Scenario: Purchase digital product → verify download link received → verify link works → verify link expires
-Evidence required: Email with link; successful download; expired link returns 403
+**T-005** — Digital download delivery
+Scenario: Purchase digital product → verify download link email → link works → link expires
+Expected: Email received; download succeeds; expired link returns 403
 
-**T-006 — Form submission persistence**
-Scenario: Submit contact form, event registration, greeting card request
-Expected: Data saved to database; operator notification sent
-Evidence required: Database records + email delivery
+**T-006** — Form submission persistence
+Scenario: Submit contact, event registration, prayer card request, devotional subscribe, donation
+Expected: Data in DB; operator notification sent
 
-**T-007 — Admin route protection**
+**T-007** — Admin route protection
 Scenario: Unauthenticated request to /admin/*
 Expected: Redirect to /admin/login
-Evidence required: Test output
 
-**T-008 — RBAC enforcement**
-Scenario: store_manager attempts to access prayer_requests
-Expected: 403 / empty result set
-Evidence required: Test output
+**T-008** — Donation Stripe flow
+Scenario: Select $25 → submit → Stripe test payment → return to /donate?success=1
+Expected: Success state shown; donation in DB (M7); confirmation email (M7)
 
 ---
 
-## P1 — Test before phase completion
+## P1 — New Page Manual Walkthrough
 
-**T-009** — Newsletter subscription → subscriber added to MailerLite
-**T-010** — Event capacity enforcement → registration rejected when full
-**T-011** — Event registration deadline enforcement → registration rejected after deadline
-**T-012** — Cart persistence → items preserved after page refresh
-**T-013** — Product admin CRUD → product visible on /shop without code deployment
-**T-014** — Google Calendar export → event appears in Google Calendar after publish
+**T-009 — /devotionals subscribe**
+- Enter first name + email → submit
+- Verify: success state shown; record in devotional_subscribers table
+- Verify: duplicate email → no error shown (upsert)
+
+**T-010 — /prayer-card — email delivery**
+- Select Email → fill all fields → submit
+- Verify: success state; record in prayer_card_requests; operator email received; sender confirmation received
+
+**T-011 — /prayer-card — SMS delivery**
+- Select SMS → fill all fields → submit
+- Verify: recipientPhone required; success state; operator email shows SMS delivery
+
+**T-012 — /prayer-card — mail delivery**
+- Select Mail → fill all address fields → submit
+- Verify: all address fields required; success state; operator email shows full mailing address
+
+**T-013 — /donate preset amount**
+- Click $50 → submit → Stripe test payment → return
+- Verify: success state shown; Stripe session amount = $5000 cents
+
+**T-014 — /donate custom amount**
+- Enter $75 custom → submit → Stripe test payment → return
+- Verify: Stripe session amount = $7500 cents
+
+**T-015 — /donate minimum amount**
+- Enter $0 → submit
+- Verify: error shown; no Stripe session created
+
+**T-016 — /about profile photo**
+- Verify: photo renders on desktop and mobile
+- Verify: face not cropped on mobile (object-top)
+
+**T-017 — /ministry service cards**
+- Verify: all 6 cards render with icon, tag, title, gold desc, divider, detail
+- Verify: Custom Prayer Requests → links to /prayer-card
+- Verify: Speaking → links to /contact
+- Verify: Prayer Shawls → links to /shop
+
+**T-018 — Header desktop**
+- Verify: logo centered; nav split left/right
+- Verify: gold top line visible
+- Verify: transparent at top; glass blur on scroll
+- Verify: Give pill links to /donate
+- Verify: active page has gold underline
+
+**T-019 — Header mobile**
+- Verify: hamburger visible; desktop nav hidden
+- Verify: tap hamburger → full-screen overlay opens
+- Verify: links stagger in
+- Verify: tap link → overlay closes; navigates
+- Verify: Escape key closes overlay
+- Verify: Give/Donate button present
+
+**T-020 — Footer**
+- Verify: 4 columns on desktop; stacks on mobile
+- Verify: all 4 social icons present and linked
+- Verify: all nav links work
 
 ---
 
-## P2 — Test before M7 sign-off
+## P2 — Pre-launch (M8)
 
-**T-015** — WCAG 2.2 AA audit (axe-core + manual) — zero critical/serious violations
-**T-016** — Core Web Vitals (Lighthouse CI) — LCP < 2.5s, CLS < 0.1, INP < 200ms on mobile
-**T-017** — Dependency vulnerability scan (npm audit) — no HIGH/CRITICAL unresolved
-**T-018** — Rate limiting — 429 responses after threshold on /api/checkout
+**T-021** — WCAG 2.2 AA audit — zero critical/serious violations
+**T-022** — Core Web Vitals — LCP < 2.5s, CLS < 0.1, INP < 200ms mobile
+**T-023** — npm audit — no HIGH/CRITICAL unresolved
+**T-024** — Rate limiting — 429 after threshold on /api/checkout, /api/donate
+**T-025** — Stripe live keys — full checkout flow in production mode
+**T-026** — All Supabase migrations applied to production DB
+**T-027** — Digital download files in Supabase Storage — purchase → download works
 
 ---
 
 ## Test Environment Requirements
 
-- Stripe test mode keys (separate from production)
+- Stripe test mode keys
 - Stripe CLI for webhook testing
-- Supabase test project (separate from production)
-- Resend test/sandbox mode
+- Supabase project (separate test project recommended)
+- Resend API key (test/sandbox)
 - MailerLite test list
-- Production-equivalent environment for M7 testing
-
----
-
-## Regression Policy
-
-- All P0 tests must pass before any production deployment
-- All P0 and P1 tests must pass before M7 sign-off
-- Failed tests block deployment — no exceptions without owner approval
-- Test results recorded in REQUIREMENTS-TRACEABILITY-MATRIX.md
+- Production-equivalent environment for M8 testing

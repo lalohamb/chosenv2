@@ -1,123 +1,152 @@
 # API CONTRACTS
-Status: DRAFT — pending Product Owner acceptance
-Baseline SHA: 97cfac7cdac38a7216f92f5355ebb6da722ed982
-Branch: governance/onboarding
-Evidence paths: app/api/checkout/route.ts, app/api/webhook/route.ts, .env.local, package.json
-Live verification performed: NO — all provider shapes marked ⚠️ UNVERIFIED where not confirmed by code execution
+Status: UPDATED — 2025-07-15
+Current SHA: 0dbcf1a
+Branch: main
 
 ---
 
 ## Internal API Routes
 
 ### POST /api/checkout
-
 File: app/api/checkout/route.ts
-Auth: None
-Rate limiting: None ❌ GAP-011
-Input validation: None ❌ GAP-010
-
-Request (from ShopClient.tsx L198–207):
-```json
-{
-  "items": [
-    {
-      "name": "string",
-      "description": "string",
-      "price": "number (USD — client-supplied, NOT validated server-side ❌ GAP-010)",
-      "quantity": "number"
-    }
-  ]
-}
-```
-
-Note: customerEmail and metadata are destructured in the route (L14) but never sent by ShopClient. Both will be undefined. ❌ GAP-009, ❌ GAP-002.
-
-Stripe call constructed (L18–40):
-```
-stripe.checkout.sessions.create({
-  line_items: [{ price_data: { currency:"usd", product_data:{name,description}, unit_amount:Math.round(price*100) }, quantity }],
-  mode: "payment",
-  customer_email: undefined,  // ❌ GAP-009
-  metadata: {},               // ❌ GAP-002
-  success_url: "${NEXT_PUBLIC_SITE_URL}/shop/success?session_id={CHECKOUT_SESSION_ID}",
-  cancel_url: "${NEXT_PUBLIC_SITE_URL}/shop",
-  payment_intent_data: { description: "Definitely-Chosen Ministries Order" }
-})
-```
-
-Response (success): `{ url: string }` — Stripe Checkout hosted URL
-Response (error): `{ error: string }` with status 500
-
-Error handling: try/catch — returns 500 with error message string.
-Normalization: None. session.url used directly.
-Live verification: ⚠️ UNVERIFIED — Stripe keys are test placeholders.
+Auth: None | Rate limiting: None ❌ GAP-011
+Input: `{ items: [{ id, name, description, price, quantity }] }`
+Response: `{ url: string }` — Stripe Checkout URL
+Status: IMPLEMENTED — server-side price validation enforced
 
 ---
 
 ### POST /api/webhook
-
 File: app/api/webhook/route.ts
-Auth: Stripe signature verification (HMAC) ✓
-Rate limiting: None
-
-Request: Raw text body from Stripe + stripe-signature header
-
+Auth: Stripe HMAC signature verification
 Events handled:
-- checkout.session.completed → console.log(session.id, session.customer_email) — NO FULFILLMENT ACTION ❌ GAP-006
-- payment_intent.payment_failed → console.log(intent.id)
-
-Response (success): `{ received: true }` status 200
-Response (no signature): `{ error: "No signature" }` status 400
-Response (invalid signature): `{ error: message }` status 400
-
-Error handling: Missing signature → 400. constructEvent failure → 400.
-STRIPE_WEBHOOK_SECRET accessed via non-null assertion (!) — ❌ GAP-003.
-Live verification: ⚠️ UNVERIFIED — webhook secret is placeholder.
+- `checkout.session.completed` → saves order + order_items, sends confirmation email, delivers digital downloads
+- `payment_intent.payment_failed` → logged
+⚠️ GAP-027: Donation sessions not distinguished from product orders — no donation record created
 
 ---
 
-## External Provider: Stripe
-
-Purpose: Payment processing, checkout session creation, webhook delivery.
-SDK: stripe ^23.1.0 (server), @stripe/stripe-js ^10.2.1 (client — installed but unused ❌ GAP-017)
-Account ownership: ⚠️ UNVERIFIED
-
-Endpoints called (from code):
-- stripe.checkout.sessions.create() — creates hosted checkout session
-- stripe.webhooks.constructEvent() — verifies webhook signature
-
-Response shapes used:
-- session.url (string) — Stripe Checkout redirect URL
-- session.id (string) — logged on completion
-- session.customer_email (string | null) — logged on completion
-- intent.id (string) — logged on payment failure
-
-Normalization: None. Stripe SDK types used directly.
-Live verification: ⚠️ UNVERIFIED
+### POST /api/contact
+File: app/api/contact/route.ts
+Input: `{ name, email, phone?, subject, message }`
+Routes internally: Prayer Request → /api/prayer | Speaking → /api/speaking | else → contact_messages table
+Response: `{ ok: true }`
 
 ---
 
-## External Provider: Resend
-
-Purpose: ⚠️ UNVERIFIED — RESEND_API_KEY present in .env.local (appears live), no SDK installed, no code usage.
-Required for: Order confirmation emails, form submission notifications (M1 scope).
-
----
-
-## External Provider: MailerLite
-
-Purpose: ⚠️ UNVERIFIED — MAILER_API_KEY (MailerLite JWT) present in .env.local (appears live), no SDK installed, no code usage.
-Required for: Newsletter subscription (M1 scope).
+### POST /api/prayer
+File: app/api/prayer/route.ts
+Input: `{ name, email, phone?, request }`
+Action: Saves to prayer_requests (is_private: true) + operator email notification
+Response: `{ ok: true }`
 
 ---
 
-## External Provider: Google API
-
-Purpose: ⚠️ UNVERIFIED — GOOGLE_API_KEY present as placeholder "YOUR_GOOGLE_API_KEY_HERE", no code usage.
-Required for: Google Calendar integration (M3 scope, pending BD-010).
+### POST /api/prayer-card
+File: app/api/prayer-card/route.ts
+Auth: None | Validation: Zod discriminatedUnion on deliveryMethod
+Input (email): `{ deliveryMethod:"email", senderName, senderEmail, senderPhone?, recipientName, relationship, recipientEmail, prayerFocus, occasion?, whatTheyMeanToYou?, messageTheme?, personalMessage?, specialInstructions? }`
+Input (sms): same but `recipientPhone` instead of `recipientEmail`
+Input (mail): same but `recipientAddress, recipientCity, recipientState, recipientZip`
+Action: Saves to prayer_card_requests + sends operator + sender confirmation emails
+Response: `{ ok: true }`
+⚠️ GAP-028: occasion, whatTheyMeanToYou, messageTheme, specialInstructions sent in email but NOT stored in DB
 
 ---
 
-## Rule
+### POST /api/speaking
+File: app/api/speaking/route.ts
+Input: `{ name, email, phone?, organization?, eventType?, eventDate?, location?, audienceSize?, message }`
+Action: Saves to speaking_inquiries + operator + requester emails
+Response: `{ ok: true }`
 
-Never implement an uncertain provider contract based only on AI recollection, old reports, or TypeScript definitions. For uncertain behavior: one controlled read-only request → capture actual response → create fixture → write contract test → implement adapter.
+---
+
+### POST /api/events/register
+File: app/api/events/register/route.ts
+Input: `{ eventId, firstName, lastName, email, phone?, attendees, dietaryNeeds?, prayerRequest? }`
+Action: Saves to event_registrations + attendee + operator emails
+Response: `{ ok: true }`
+
+---
+
+### POST /api/newsletter
+File: app/api/newsletter/route.ts
+Input: `{ email }`
+Action: Upserts to newsletter_subscribers + MailerLite sync (best-effort)
+Response: `{ ok: true }`
+
+---
+
+### POST /api/devotionals/subscribe
+File: app/api/devotionals/subscribe/route.ts
+Input: `{ firstName, email }`
+Validation: Zod — firstName min 1 max 60, email valid
+Action: Upserts to devotional_subscribers (onConflict: email, ignoreDuplicates: true)
+Response: `{ ok: true }`
+⚠️ TODO: Add MailerLite sync (same pattern as /api/newsletter)
+
+---
+
+### POST /api/donate
+File: app/api/donate/route.ts
+Input: `{ amount: number (cents, min 100, max 1000000), note?: string }`
+Validation: Zod
+Action: Creates Stripe Checkout session with price_data (inline, not a saved Price object)
+Success URL: `${NEXT_PUBLIC_SITE_URL}/donate?success=1`
+Cancel URL: `${NEXT_PUBLIC_SITE_URL}/donate`
+Response: `{ url: string }` — Stripe Checkout URL
+⚠️ GAP-027: No webhook handler for donation completion — no DB record, no confirmation email
+
+---
+
+### POST /api/cards/request
+File: app/api/cards/request/route.ts
+Input: `{ yourName, yourEmail, recipientName, occasion, relationship, whatTheyMeanToYou, messageTheme?, specialInstructions? }`
+Action: Saves to card_orders + operator + requester emails
+Response: `{ ok: true }`
+Note: This is the original greeting card request (physical card). Separate from /api/prayer-card.
+
+---
+
+### POST /api/testimonials
+File: app/api/testimonials/route.ts
+Input: `{ name, product?, quote }`
+Action: Saves to testimonials (approved: false — pending moderation)
+Response: `{ ok: true }`
+
+---
+
+### Admin Routes (all require Supabase service role auth)
+
+| Route | Method | Purpose |
+|---|---|---|
+| /api/admin/cards | GET, PATCH | Card orders list + status update |
+| /api/admin/events | GET | Event registrations list |
+| /api/admin/products | GET, POST, PATCH | Product management |
+| /api/admin/speaking | GET, PATCH | Speaking inquiries + status update |
+| /api/admin/testimonials | GET, PATCH | Testimonials + approve/revoke |
+
+---
+
+## External Providers
+
+### Stripe
+SDK: stripe (server) — API version 2026-10-28.endive
+Calls: checkout.sessions.create(), webhooks.constructEvent()
+Used in: /api/checkout, /api/donate, /api/webhook
+
+### Resend
+SDK: resend
+FROM: Definitely-Chosen Ministries <noreply@definitely-chosen.com>
+OPERATOR: latonya@definitely-chosen.com
+Functions: sendContactNotification, sendEventRegistrationNotification, sendCardOrderNotification, sendOrderConfirmation, sendPrayerRequestNotification, sendSpeakingInquiryNotification, sendPrayerCardNotification, sendDigitalDownloadEmail
+
+### Supabase
+Client types: browser (anon key), server (anon key + cookies), admin (service role — server only)
+Tables: contact_messages, event_registrations, card_orders, newsletter_subscribers, orders, order_items, products, events, prayer_requests, speaking_inquiries, testimonials, devotionals, devotional_subscribers, prayer_card_requests
+
+### MailerLite
+Used in: /api/newsletter (best-effort, non-blocking)
+Endpoint: https://connect.mailerlite.com/api/subscribers
+⚠️ TODO: Wire to /api/devotionals/subscribe

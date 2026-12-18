@@ -1,10 +1,175 @@
 # TECHNICAL ARCHITECTURE
-Status: DRAFT — proposed architecture, not authorized for implementation
-Baseline SHA: 97cfac7cdac38a7216f92f5355ebb6da722ed982
-Branch: governance/onboarding
-Date: 2025-07-15
+Status: UPDATED — 2025-07-15
+Current SHA: 0dbcf1a
+Branch: main
 
-This document describes the PROPOSED target architecture. It does not authorize implementation. Owner approval required before any phase begins. Observed current state is distinguished from proposed additions.
+---
+
+## Current Stack (Implemented)
+
+| Component | Technology | Status |
+|---|---|---|
+| Framework | Next.js 16 App Router | ✅ |
+| Language | TypeScript (strict) | ✅ |
+| Frontend | React 19 | ✅ |
+| Styling | Tailwind CSS v4 | ✅ |
+| Icons | Lucide React | ✅ |
+| Payments | Stripe server SDK (2026-10-28.endive) | ✅ |
+| Database | Supabase PostgreSQL | ✅ |
+| Auth | Supabase Auth (admin panel) | ✅ |
+| File Storage | Supabase Storage (digital downloads) | ✅ |
+| Email (transactional) | Resend | ✅ |
+| Email (marketing) | MailerLite | ✅ (newsletter only) |
+| Validation | Zod | ✅ |
+| Hosting | Coolify (self-hosted) | ✅ |
+
+---
+
+## Application Structure (Current)
+
+```
+app/
+  (public pages)
+    page.tsx                        # Homepage
+    about/page.tsx                  # About Minister Taylor + profile photo
+    ministry/page.tsx               # Ministry services (embellished cards)
+    teaching/page.tsx               # Placeholder — GAP-021
+    events/page.tsx + EventsClient  # Events + registration modal
+    resources/page.tsx              # Books + Prayer CDs
+    contact/page.tsx + ContactClient
+    shop/page.tsx + ShopClient
+    shop/success/page.tsx
+    devotionals/page.tsx            # NEW M6 — weekly devotionals + subscribe
+    prayer-card/page.tsx            # NEW M6 — prayer card request (email/SMS/mail)
+    donate/page.tsx                 # NEW M6 — donations via Stripe
+
+  (admin)/admin/
+    layout.tsx                      # Auth guard
+    page.tsx                        # Dashboard with counts
+    cards/page.tsx
+    events/page.tsx
+    orders/page.tsx
+    prayer/page.tsx
+    products/page.tsx
+    registrations/page.tsx
+    speaking/page.tsx
+    subscribers/page.tsx
+    testimonials/page.tsx
+    ⚠️ MISSING: devotionals, devotional-subscribers, prayer-cards, donations (GAP-031)
+
+  admin/login/
+    page.tsx + AdminLoginClient.tsx
+
+  api/
+    checkout/route.ts
+    webhook/route.ts
+    contact/route.ts
+    prayer/route.ts
+    prayer-card/route.ts            # NEW M6
+    speaking/route.ts
+    events/register/route.ts
+    cards/request/route.ts
+    newsletter/route.ts
+    devotionals/subscribe/route.ts  # NEW M6
+    donate/route.ts                 # NEW M6
+    testimonials/route.ts
+    auth/callback/route.ts
+    admin/cards/route.ts
+    admin/events/route.ts
+    admin/products/route.ts
+    admin/speaking/route.ts
+    admin/testimonials/route.ts
+    ⚠️ MISSING: admin/devotionals, admin/prayer-cards, admin/donations (GAP-031)
+
+components/
+  layout/
+    SiteHeader.tsx                  # REDESIGNED M6 — split nav, centered logo
+    MobileNavigation.tsx            # REDESIGNED M6 — full-screen overlay
+  ui/
+    BrandLogo.tsx
+    SiteFooter.tsx                  # REDESIGNED M6 — 4-column, 4 social icons
+    NewsletterSignup.tsx
+    PageShell.tsx
+    SectionHeading.tsx
+  home/
+    HeroSection.tsx
+    TestimonialsSection.tsx         # Includes public submission form
+    MinistryPillars.tsx
+  shop/
+    ShopClient.tsx
+
+lib/
+  supabase/client.ts, server.ts, admin.ts
+  email/resend.ts
+  cart/useCart.ts
+
+data/
+  products.ts, events.ts, navigation.ts, testimonials.ts
+
+supabase/migrations/
+  20250715000000_m1b_initial_schema.sql
+  20250715000001_m2e_products_events.sql
+  20250715000002_m4a_ministry_operations.sql
+  20250715000003_devotionals.sql          # NEW M6
+  20250715000004_prayer_card_requests.sql # NEW M6
+```
+
+---
+
+## Database Tables (Current)
+
+| Table | Purpose | RLS |
+|---|---|---|
+| contact_messages | General contact form submissions | service role only |
+| event_registrations | Event registrations | service role only |
+| card_orders | Physical greeting card orders | service role only |
+| newsletter_subscribers | Newsletter email list | anon insert |
+| orders | Stripe order records | service role only |
+| order_items | Line items per order | service role only |
+| products | Product catalog | anon read (active) |
+| events | Event catalog | anon read (active) |
+| prayer_requests | Personal prayer requests (confidential) | service role only |
+| speaking_inquiries | Speaking engagement inquiries | service role only |
+| testimonials | Public testimonials (moderated) | anon insert, service role approve |
+| devotionals | Weekly devotionals | public read |
+| devotional_subscribers | Devotional email subscribers | anon insert |
+| prayer_card_requests | Prayer card requests (email/SMS/mail) | anon insert |
+
+---
+
+## Security Architecture
+
+- Supabase Auth for admin authentication (JWT)
+- RLS on all tables
+- Next.js middleware for admin route protection
+- Zod validation on all API inputs
+- Server-side price lookup (never trust client prices)
+- Supabase Storage signed URLs for digital downloads
+- Stripe webhook HMAC signature verification
+- Service role key server-only (never NEXT_PUBLIC_)
+
+---
+
+## Deployment
+
+- Coolify (self-hosted) for Next.js hosting
+- Supabase (managed) for DB, auth, storage
+- Stripe for payments
+- Resend for transactional email
+- MailerLite for marketing email
+- GitHub (main branch) → Coolify auto-deploy on push
+
+---
+
+## Pending / Proposed Additions (M7+)
+
+| Component | Purpose | Phase |
+|---|---|---|
+| Rate limiting (upstash/ratelimit) | API protection | M8 |
+| Analytics (Plausible or GA4) | Traffic tracking | M8 |
+| /speaking dedicated page | Speaking inquiry UX | M7 |
+| Teaching content | GAP-021 | M8+ |
+| Google Calendar API | Event sync | M8+ |
 
 ---
 

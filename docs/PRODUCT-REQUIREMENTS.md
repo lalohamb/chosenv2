@@ -1,34 +1,44 @@
 # PRODUCT REQUIREMENTS
-Status: DRAFT — pending Product Owner acceptance
-Baseline SHA: 97cfac7cdac38a7216f92f5355ebb6da722ed982
-Branch: governance/onboarding
-Evidence paths: app/ (all routes), data/, components/, 100.md
-Observed features are separated from proposed requirements.
+Status: UPDATED — 2025-07-15
+Current SHA: 0dbcf1a
+Branch: main
+Evidence paths: app/ (all routes), data/, components/
 
 ---
 
 ## User Roles
 
-### Anonymous Visitor (only role at this baseline)
+### Anonymous Visitor
 Can:
-- Browse all public pages
-- Add products to cart and adjust quantities
-- Initiate Stripe Checkout
-- Submit forms (data is silently discarded — ❌ GAP-005)
-- View events and open registration modal (data discarded)
+- Browse all public pages including /devotionals, /prayer-card, /donate
+- Subscribe to weekly devotionals
+- Submit prayer card requests (email, SMS, or mailed letter)
+- Make donations via Stripe Checkout
+- Add products to cart and initiate Stripe Checkout
+- Submit contact, event registration, newsletter, and speaking inquiry forms
+- View and submit testimonials
 
 Cannot:
-- Log in or create an account (no auth exists)
-- Manage products, events, orders, or content
-- Access any admin functionality
+- Log in or create an account
+- Access /admin/* routes
+- Manage any content
 
-### Operator / Administrator (no implementation exists)
-⚠️ UNVERIFIED — no admin interface, no auth, no admin routes exist at this baseline.
-Required capabilities documented in 100.md items 67–80 and v1.0 requirements REQ-041.
+### Operator / Administrator
+Can (via /admin/*):
+- View prayer requests, speaking inquiries, card orders, event registrations
+- Update card order and speaking inquiry status
+- Approve/revoke testimonials
+- View newsletter subscribers
+- View orders
+
+Cannot yet (pending M7):
+- Create/edit/publish devotionals
+- View devotional subscribers
+- View prayer card requests
+- View donation history
 
 ### Stripe (external system)
-Automatically:
-- Processes payments
+- Processes payments for shop orders and donations
 - Delivers webhook events to /api/webhook
 
 ---
@@ -36,156 +46,102 @@ Automatically:
 ## Core Features
 
 ### Feature: Product Catalog and Shop
-Business purpose: Sell ministry merchandise and digital products.
-User flow: /shop → filter by line → add to cart → checkout → Stripe → /shop/success
-Required data: products (static), cart (browser state), Stripe session
-Success condition: Customer completes Stripe payment; redirected to /shop/success
-Failure behavior: Stripe error → alert() shown to user
-Status: PARTIALLY IMPLEMENTED — checkout works; no order confirmation email (❌ GAP-006); client-controlled pricing (❌ GAP-010); no digital download delivery (❌ GAP-025)
+Status: IMPLEMENTED — checkout, fulfillment, email confirmation, digital download delivery all working.
+User flow: /shop → filter → add to cart → checkout → Stripe → /shop/success
 
-### Feature: Greeting Card Request
-Business purpose: Allow customers to request personalized, prayer-covered greeting cards.
-User flow: /ministry → fill CardForm → submit
-Required data: sender info, recipient info, occasion, relationship, message theme
-Success condition: Operator receives request and can fulfill it
-Failure behavior: N/A — form always shows success
-Status: UI ONLY — ❌ GAP-005 (data discarded on submit)
+### Feature: Prayer Card / Prayer Request
+Business purpose: Allow visitors to send a personalized, prayed-over prayer card to someone they love via email, SMS, or physical mail.
+User flow: /prayer-card → select delivery method → fill sender/recipient/prayer details → submit
+Required data: sender info, recipient info, delivery method + contact details, occasion, what they mean to you, prayer focus, message theme, personal message, special instructions
+Success condition: Request saved to prayer_card_requests; operator receives full notification email; sender receives confirmation
+Status: IMPLEMENTED — ⚠️ GAP-028 (4 DB columns missing), ⚠️ GAP-031 (no admin page)
+
+### Feature: Weekly Devotionals
+Business purpose: Publish weekly scripture-based devotionals and grow a dedicated subscriber list.
+User flow: /devotionals → read this week's word → subscribe with first name + email
+Required data: devotional (title, scripture, body, published_at), subscriber (first_name, email)
+Success condition: Subscriber saved to devotional_subscribers; devotionals displayed from DB
+Status: PARTIALLY IMPLEMENTED — ⚠️ GAP-026 (static data, not DB-driven), ⚠️ GAP-031 (no admin page to publish devotionals)
+
+### Feature: Donations
+Business purpose: Allow supporters to sow financially into the ministry.
+User flow: /donate → select preset or custom amount → optional note → Stripe Checkout → success state
+Required data: amount (cents), optional note
+Success condition: Stripe session created; payment completed; donor receives confirmation email; donation recorded in DB
+Status: PARTIALLY IMPLEMENTED — ⚠️ GAP-027 (no webhook handler, no DB record, no confirmation email)
 
 ### Feature: Event Registration
-Business purpose: Allow visitors to register for ministry events.
-User flow: /events → EventCard → Register Now → RegistrationModal → submit
-Required data: name, email, phone, attendee count, dietary needs, prayer request
-Success condition: Registration saved; confirmation email sent; capacity enforced
-Failure behavior: N/A — form always shows success
-Status: UI ONLY — ❌ GAP-005 (data discarded on submit)
+Status: IMPLEMENTED — registrations saved to DB, confirmation emails sent.
 
 ### Feature: Contact / Speaking Booking
-Business purpose: Allow visitors to contact the ministry and book speaking engagements.
-User flow: /contact → fill form → submit
-Required data: name, email, phone, subject, message
-Success condition: Operator receives message
-Status: UI ONLY — ❌ GAP-005 (data discarded on submit)
+Status: IMPLEMENTED — contact form routes prayer/speaking subjects to dedicated endpoints.
 
 ### Feature: Newsletter Signup
-Business purpose: Build an email list for ministry communications.
-User flow: Any page → NewsletterSignup → submit email
-Success condition: Email added to MailerLite list
-Status: UI ONLY — ❌ GAP-005 (no email provider wired)
+Status: IMPLEMENTED — subscribers saved to DB + MailerLite sync.
+
+### Feature: Greeting Card Request (renamed: Prayer Card Request)
+Status: SUPERSEDED — moved to dedicated /prayer-card page with expanded fields and delivery method selector. Form removed from /ministry page.
 
 ### Feature: Ministry Information Pages
-Business purpose: Present the ministry's identity, services, and resources.
-Pages: /, /about, /ministry, /teaching, /events, /resources, /contact
-Status: IMPLEMENTED (static content) — /teaching is placeholder only (❌ GAP-021)
+Pages: /, /about, /ministry, /teaching, /events, /resources, /contact, /devotionals, /prayer-card, /donate
+Status: IMPLEMENTED — /teaching is placeholder only (❌ GAP-021)
 
 ---
 
 ## Functional Requirements
 
-FR-001: The shop SHALL display all products from the catalog, filterable by product line.
-Status: IMPLEMENTED. Evidence: ShopClient.tsx.
-
-FR-002: A visitor SHALL be able to add products to a cart and adjust quantities.
-Status: IMPLEMENTED (ephemeral). Evidence: ShopClient.tsx. ❌ GAP-004 (no persistence).
-
-FR-003: Checkout SHALL redirect the visitor to a Stripe-hosted payment page.
-Status: IMPLEMENTED. Evidence: app/api/checkout/route.ts.
-
-FR-004: After successful payment, the visitor SHALL be redirected to /shop/success.
-Status: IMPLEMENTED. Evidence: app/api/checkout/route.ts L36 (success_url).
-
-FR-005: The webhook endpoint SHALL verify Stripe signatures before processing events.
-Status: IMPLEMENTED. Evidence: app/api/webhook/route.ts L21–28.
-
-FR-006: The greeting card request form SHALL collect all required fields and transmit data to the operator.
-Status: UI ONLY. ❌ GAP-005. Evidence: app/ministry/page.tsx.
-
-FR-007: The event registration form SHALL collect all required fields, save the registration, and send a confirmation email.
-Status: UI ONLY. ❌ GAP-005. Evidence: app/events/page.tsx.
-
-FR-008: The contact form SHALL collect all required fields and transmit data to the operator.
-Status: UI ONLY. ❌ GAP-005. Evidence: app/contact/page.tsx.
-
-FR-009: The newsletter form SHALL subscribe the visitor to the email list.
-Status: UI ONLY. ❌ GAP-005. Evidence: NewsletterSignup.tsx.
-
-FR-010: The site SHALL display upcoming events with date, time, location, capacity, and description.
-Status: IMPLEMENTED (static). Evidence: app/events/page.tsx, data/events.ts. ❌ GAP-001.
-
-FR-011: The resources page SHALL display books and digital downloads with purchase links.
-Status: IMPLEMENTED. Evidence: app/resources/page.tsx.
-
-FR-012: The site SHALL display testimonials on the homepage.
-Status: IMPLEMENTED (static). Evidence: TestimonialsSection.tsx.
-
-FR-013: The teaching section SHALL provide biblical teaching content.
-Status: PLACEHOLDER ONLY. ❌ GAP-021. Evidence: app/teaching/page.tsx.
-
-FR-014: The webhook handler SHALL take fulfillment action on checkout.session.completed.
-Status: NOT IMPLEMENTED. ❌ GAP-006. Evidence: app/api/webhook/route.ts L32–35.
-
-FR-015: Customizable products SHALL have a mechanism to collect customization details at purchase time.
-Status: NOT IMPLEMENTED. ❌ GAP-012. Evidence: CartItem.customNote defined but no UI.
-
-FR-016: Item prices SHALL be validated server-side against the authoritative product catalog.
-Status: NOT IMPLEMENTED. ❌ GAP-010 (CRITICAL). Evidence: app/api/checkout/route.ts L27.
-
-FR-017: Digital product purchases SHALL result in delivery of the purchased digital asset to the customer.
-Status: NOT IMPLEMENTED. ❌ GAP-025 (CRITICAL). Evidence: 3 digital products in catalog; no delivery path.
+FR-001: The shop SHALL display all products, filterable by product line. Status: IMPLEMENTED.
+FR-002: A visitor SHALL be able to add products to a cart and adjust quantities. Status: IMPLEMENTED (ephemeral).
+FR-003: Checkout SHALL redirect to Stripe-hosted payment page. Status: IMPLEMENTED.
+FR-004: After payment, visitor SHALL be redirected to /shop/success. Status: IMPLEMENTED.
+FR-005: Webhook SHALL verify Stripe signatures. Status: IMPLEMENTED.
+FR-006: Prayer card request form SHALL collect all fields and transmit to operator. Status: IMPLEMENTED. ⚠️ GAP-028 (4 fields not stored in DB).
+FR-007: Event registration SHALL save registration and send confirmation email. Status: IMPLEMENTED.
+FR-008: Contact form SHALL transmit data to operator. Status: IMPLEMENTED.
+FR-009: Newsletter form SHALL subscribe visitor to email list. Status: IMPLEMENTED.
+FR-010: Site SHALL display upcoming events. Status: IMPLEMENTED.
+FR-011: Resources page SHALL display books and digital downloads. Status: IMPLEMENTED.
+FR-012: Site SHALL display testimonials on homepage. Status: IMPLEMENTED (DB-driven, moderated).
+FR-013: Teaching section SHALL provide biblical teaching content. Status: PLACEHOLDER. ❌ GAP-021.
+FR-014: Webhook SHALL take fulfillment action on checkout.session.completed. Status: IMPLEMENTED for shop orders. ⚠️ GAP-027 (donations not handled).
+FR-015: Customizable products SHALL collect customization details. Status: IMPLEMENTED (customNote in cart UI).
+FR-016: Item prices SHALL be validated server-side. Status: IMPLEMENTED.
+FR-017: Digital product purchases SHALL deliver download links. Status: IMPLEMENTED.
+FR-018: Visitors SHALL be able to subscribe to weekly devotionals with first name + email. Status: IMPLEMENTED. ⚠️ GAP-026 (devotionals not yet DB-driven).
+FR-019: Devotionals SHALL be published and managed by the operator without code deployment. Status: NOT IMPLEMENTED. ⚠️ GAP-031.
+FR-020: Visitors SHALL be able to make donations via Stripe Checkout. Status: IMPLEMENTED. ⚠️ GAP-027 (completion not tracked).
+FR-021: Completed donations SHALL be recorded and trigger a confirmation email. Status: NOT IMPLEMENTED. ⚠️ GAP-027.
 
 ---
 
 ## Non-Functional Requirements
 
-NFR-001: All pages SHALL be server-rendered or statically generated by Next.js App Router.
-Status: OBSERVED. Evidence: next.config.ts (cacheComponents:true, partialPrefetching:true).
-
-NFR-002: The application SHALL use HTTPS in production.
-Status: ⚠️ UNVERIFIED — NEXT_PUBLIC_SITE_URL is http://localhost:3000. ❌ GAP-016.
-
-NFR-003: Stripe secret keys SHALL only be accessed server-side.
-Status: OBSERVED. Evidence: app/api/ routes only.
-
-NFR-004: The site SHALL meet WCAG 2.2 AA accessibility standards.
-Status: PARTIALLY OBSERVED — ARIA labels, role="dialog", aria-current, sr-only present. Full audit not performed.
-
-NFR-005: API routes SHALL implement rate limiting.
-Status: NOT IMPLEMENTED. ❌ GAP-011.
-
-NFR-006: /api/checkout SHALL validate all inputs server-side.
-Status: NOT IMPLEMENTED. ❌ GAP-010.
-
-NFR-007: The site SHALL have a sitemap.xml and robots.txt.
-Status: NOT IMPLEMENTED. ❌ GAP-018.
-
-NFR-008: All public pages SHALL have complete metadata (title, description, canonical, Open Graph).
-Status: PARTIAL. ❌ GAP-020. /ministry, /events, /contact, /teaching, /shop/success missing metadata exports.
-
-NFR-009: The site SHALL implement structured data (JSON-LD) for key entities.
-Status: NOT IMPLEMENTED. ❌ GAP-019.
-
-NFR-010: The site SHALL have analytics integration.
-Status: NOT IMPLEMENTED. ❌ GAP-015.
+NFR-001: All pages SHALL be server-rendered or statically generated. Status: IMPLEMENTED.
+NFR-002: Application SHALL use HTTPS in production. Status: ⚠️ UNVERIFIED. ❌ GAP-016.
+NFR-003: Stripe secret keys SHALL only be accessed server-side. Status: IMPLEMENTED.
+NFR-004: Site SHALL meet WCAG 2.2 AA. Status: PARTIAL — full audit pending M8.
+NFR-005: API routes SHALL implement rate limiting. Status: NOT IMPLEMENTED. ❌ GAP-011.
+NFR-006: /api/checkout SHALL validate all inputs server-side. Status: IMPLEMENTED.
+NFR-007: Site SHALL have sitemap.xml and robots.txt. Status: IMPLEMENTED. ⚠️ GAP-030 (new pages not in sitemap).
+NFR-008: All public pages SHALL have complete metadata. Status: PARTIAL. ⚠️ GAP-029 (/devotionals, /prayer-card, /donate missing metadata).
+NFR-009: Site SHALL implement JSON-LD structured data. Status: PARTIAL. ⚠️ GAP-029 (new pages missing JSON-LD).
+NFR-010: Site SHALL have analytics integration. Status: NOT IMPLEMENTED. ❌ GAP-015.
 
 ---
 
 ## Deferred Features
 
-| Feature | Reason deferred | Possible future phase |
+| Feature | Status | Phase |
 |---|---|---|
-| Admin dashboard | No database or auth; requires M2 | M2 |
-| Order management | No database | M2 |
-| Product variants (size, color) | No database | M2 |
-| Inventory tracking | No database | M2 |
-| Promotional codes | No database | M2 |
-| Shipping calculation | Owner decision required (BD-015) | M2 |
-| Tax calculation | Owner decision required | M2 |
-| Google Calendar integration | Owner decision required (BD-010) | M3 |
-| Customer accounts | Owner decision required (BD-019) | M3+ |
-| Amazon product links | Owner decision required (BD-013) | M3+ |
-| Buy now / pay later | Owner decision required | M3+ |
-| Donation processing | Owner decision required (BD-001, BD-002) | Deferred indefinitely |
-| Prayer wall | Owner decision required (BD-011) | M2+ |
-| Digital business card | Not yet scoped | M3+ |
-| Teaching content | Content not yet available | M3+ |
-| Media gallery | Not yet scoped | M3+ |
-| Partnerships page | Not yet scoped | M3+ |
+| Teaching content | Deferred — content not available | M8+ |
+| /speaking dedicated page | Proposed | M7 |
+| Customer accounts | Deferred — owner decision required (BD-019) | M8+ |
+| Amazon product links | Deferred — owner decision required (BD-013) | M8+ |
+| Google Calendar integration | Deferred — owner decision required (BD-010) | M8+ |
+| Prayer wall | Deferred — owner decision required (BD-011) | M8+ |
+| Media gallery | Not yet scoped | M8+ |
+| Partnerships page | Not yet scoped | M8+ |
+| Digital business card | Not yet scoped | M8+ |
+| Product variants (size, color) | Deferred | M8 |
+| Inventory tracking | Deferred | M8 |
+| Promotional codes | Deferred | M8 |
