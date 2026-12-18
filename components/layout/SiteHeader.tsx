@@ -88,24 +88,11 @@ export default function SiteHeader() {
           <BrandLogo size="sm" />
         </div>
 
-        {/* Right nav + CTA */}
+        {/* Right nav */}
         <nav aria-label="Primary navigation right" className="hidden lg:flex items-center gap-1 flex-1 justify-start pl-8">
           {rightNav.map((item) => (
             <NavLink key={item.href} href={item.href} label={item.label} />
           ))}
-          {/* Donate CTA pill */}
-          <Link
-            href="/donate"
-            className="ml-4 px-4 py-1.5 rounded-full text-[0.6rem] tracking-[0.18em] font-semibold uppercase transition-all duration-300 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5D58D] whitespace-nowrap"
-            style={{
-              fontFamily: "var(--font-montserrat)",
-              background: "linear-gradient(135deg, #8B5E1A, #C58A32 50%, #F5D58D)",
-              color: "#1a0e00",
-              boxShadow: "0 2px 12px rgba(197,138,50,0.3)",
-            }}
-          >
-            Give
-          </Link>
         </nav>
 
         {/* Mobile trigger */}
