@@ -159,6 +159,49 @@ export async function sendSpeakingInquiryNotification(data: {
   ]);
 }
 
+export async function sendPrayerCardNotification(data: {
+  senderName: string;
+  senderEmail: string;
+  senderPhone?: string;
+  recipientName: string;
+  relationship: string;
+  deliveryMethod: string;
+  recipientEmail?: string;
+  recipientPhone?: string;
+  recipientAddress?: string;
+  recipientCity?: string;
+  recipientState?: string;
+  recipientZip?: string;
+  prayerFocus: string;
+  occasion?: string;
+  whatTheyMeanToYou?: string;
+  messageTheme?: string;
+  personalMessage?: string;
+  specialInstructions?: string;
+}) {
+  const resend = getResend();
+  const deliveryLabel =
+    data.deliveryMethod === "email" ? `Email: ${data.recipientEmail}` :
+    data.deliveryMethod === "sms"   ? `SMS: ${data.recipientPhone}` :
+    `Mail: ${data.recipientAddress}, ${data.recipientCity}, ${data.recipientState} ${data.recipientZip}`;
+
+  await Promise.all([
+    resend.emails.send({
+      from: FROM,
+      to: OPERATOR,
+      replyTo: data.senderEmail,
+      subject: `Prayer Card Request — for ${data.recipientName} via ${data.deliveryMethod.toUpperCase()} — from ${data.senderName}`,
+      text: `From: ${data.senderName} (${data.senderEmail})\nPhone: ${data.senderPhone || "—"}\n\nRecipient: ${data.recipientName}\nRelationship: ${data.relationship}\nDelivery: ${deliveryLabel}\nOccasion: ${data.occasion || "—"}\n\nWhat they mean to sender:\n${data.whatTheyMeanToYou || "—"}\n\nPrayer Focus:\n${data.prayerFocus}\n\nMessage Theme/Scripture: ${data.messageTheme || "—"}\nPersonal Message: ${data.personalMessage || "—"}\nSpecial Instructions: ${data.specialInstructions || "—"}`,
+    }),
+    resend.emails.send({
+      from: FROM,
+      to: data.senderEmail,
+      subject: `Prayer Card Request Received — Definitely-Chosen Ministries`,
+      text: `Hi ${data.senderName},\n\nYour prayer card request for ${data.recipientName} has been received.\n\nMinister Taylor will prepare and send the prayer via ${data.deliveryMethod} within 2–3 business days.\n\n— Definitely-Chosen Ministries`,
+    }),
+  ]);
+}
+
 export async function sendDigitalDownloadEmail(data: {
   customerEmail: string;
   items: { name: string; downloadUrl: string }[];

@@ -1,59 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/ui/SiteFooter";
 import PageShell from "@/components/ui/PageShell";
 import SectionHeading from "@/components/ui/SectionHeading";
 import NewsletterSignup from "@/components/ui/NewsletterSignup";
-
-interface CardForm {
-  yourName: string;
-  yourEmail: string;
-  recipientName: string;
-  occasion: string;
-  relationship: string;
-  whatTheyMeanToYou: string;
-  messageTheme: string;
-  specialInstructions: string;
-}
-
-const emptyCardForm: CardForm = {
-  yourName: "",
-  yourEmail: "",
-  recipientName: "",
-  occasion: "",
-  relationship: "",
-  whatTheyMeanToYou: "",
-  messageTheme: "",
-  specialInstructions: "",
-};
-
-const inputStyle = {
-  background: "rgba(255,255,255,0.05)",
-  border: "1.5px solid rgba(197,138,50,0.3)",
-  color: "#F5F4F3",
-  fontFamily: "var(--font-montserrat)",
-  borderRadius: "0.5rem",
-  padding: "0.65rem 1rem",
-  fontSize: "0.82rem",
-  width: "100%",
-  outline: "none",
-};
-
-const labelStyle: React.CSSProperties = {
-  display: "block",
-  fontSize: "0.62rem",
-  letterSpacing: "0.2em",
-  textTransform: "uppercase",
-  color: "rgba(217,202,184,0.7)",
-  fontFamily: "var(--font-montserrat)",
-  marginBottom: "0.4rem",
-  fontWeight: 500,
-};
-
 
 const serviceJsonLd = {
   "@context": "https://schema.org",
@@ -66,51 +20,74 @@ const serviceJsonLd = {
   priceRange: "$",
 };
 
+const services = [
+  {
+    icon: "🙏",
+    title: "Prayer Ministry",
+    desc: "Personal and corporate prayer, altar ministry, and intercession.",
+    detail: "Minister Taylor stands in the gap for individuals, families, and communities. Whether you need someone to agree with you in prayer or cover your situation before God — this is a safe place to bring your need.",
+    accent: "rgba(101,42,117,0.25)",
+    tag: "Intercession · Altar Ministry · Agreement Prayer",
+  },
+  {
+    icon: "🎤",
+    title: "Speaking Engagements",
+    desc: "Conferences, church services, women's events, and corporate gatherings.",
+    detail: "Minister Taylor brings a word that meets people where they are. Her delivery is anointed, direct, and rooted in the Word. She is available for one-day events, weekend conferences, and corporate chapel services.",
+    accent: "rgba(197,138,50,0.12)",
+    tag: "Women's Events · Conferences · Church Services",
+    href: "/contact",
+    cta: "Book a Speaking Engagement",
+  },
+  {
+    icon: "✉️",
+    title: "Custom Prayer Requests",
+    desc: "Personalized, prophetically-inspired prayers for any occasion.",
+    detail: "Every prayer is written by hand, prayed over, and crafted specifically for the person receiving it. No templates. No generic messages. Just a word from God for your person, delivered by email, text, or mail.",
+    accent: "rgba(65,32,79,0.3)",
+    tag: "Email · SMS · Mailed Letter",
+    href: "/prayer-card",
+    cta: "Request a Prayer",
+  },
+  {
+    icon: "🧣",
+    title: "Prayer Shawls & Coverings",
+    desc: "Handcrafted, anointed prayer shawls and lap stars made to order.",
+    detail: "Each shawl is made with intention and prayed over before it leaves Minister Taylor's hands. Testimonies have come from hospitals, grief, and seasons of warfare. These are not just fabric — they carry something.",
+    accent: "rgba(101,42,117,0.2)",
+    tag: "Prayer Shawls · Lap Stars · Prayer Towels",
+    href: "/shop",
+    cta: "Shop Anointed Products",
+  },
+  {
+    icon: "📿",
+    title: "Altar Working",
+    desc: "Available for altar ministry at your church or event.",
+    detail: "Minister Taylor moves under the leading of the Holy Spirit at the altar. She is available to serve at your church, conference, or event — laying hands, praying, and ministering to those who come forward.",
+    accent: "rgba(197,138,50,0.1)",
+    tag: "Laying On of Hands · Deliverance · Healing Prayer",
+    href: "/contact",
+    cta: "Invite Minister Taylor",
+  },
+  {
+    icon: "📖",
+    title: "Teaching & Discipleship",
+    desc: "Biblical teaching on identity, purpose, and Kingdom activation.",
+    detail: "Through books, devotionals, and intimate teaching settings, Minister Taylor helps believers understand who they are in God and how to walk in it. The goal is never information alone — it is transformation.",
+    accent: "rgba(65,32,79,0.25)",
+    tag: "Identity · Purpose · Kingdom Activation",
+    href: "/teaching",
+    cta: "Explore Teaching",
+  },
+];
+
 export default function MinistryClient() {
-  const [form, setForm] = useState<CardForm>(emptyCardForm);
-  const [submitted, setSubmitted] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setError("");
-    try {
-      const res = await fetch("/api/cards/request", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      if (!res.ok) throw new Error("Submission failed");
-      setSubmitted(true);
-    } catch {
-      setError("Something went wrong. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const services = [
-    { icon: "🙏", title: "Prayer Ministry", desc: "Personal and corporate prayer, altar ministry, and intercession." },
-    { icon: "🎤", title: "Speaking Engagements", desc: "Conferences, church services, women's events, and corporate gatherings." },
-    { icon: "✉️", title: "Custom Greeting Cards", desc: "Personalized, prophetically-inspired cards for any occasion." },
-    { icon: "🧣", title: "Prayer Shawls & Coverings", desc: "Handcrafted, anointed prayer shawls and lap stars made to order." },
-    { icon: "📿", title: "Altar Working", desc: "Available for altar ministry at your church or event." },
-    { icon: "📖", title: "Teaching & Discipleship", desc: "Biblical teaching on identity, purpose, and Kingdom activation." },
-  ];
-
   return (
     <>
       <SiteHeader />
       <PageShell>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }} />
+
         {/* Hero banner */}
         <div
           className="relative py-20 px-6 lg:px-14 overflow-hidden"
@@ -122,9 +99,7 @@ export default function MinistryClient() {
           <div
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none"
-            style={{
-              background: "radial-gradient(ellipse 60% 80% at 60% 50%, rgba(101,42,117,0.25) 0%, transparent 70%)",
-            }}
+            style={{ background: "radial-gradient(ellipse 60% 80% at 60% 50%, rgba(101,42,117,0.25) 0%, transparent 70%)" }}
           />
           <div className="relative max-w-[1200px] mx-auto">
             <p
@@ -161,7 +136,8 @@ export default function MinistryClient() {
         <div className="max-w-[1200px] mx-auto px-6 lg:px-14 py-16">
 
           {/* Crown and Bible image */}
-          <div className="relative w-full h-64 sm:h-80 rounded-2xl overflow-hidden mb-16"
+          <div
+            className="relative w-full h-64 sm:h-80 rounded-2xl overflow-hidden mb-16"
             style={{ border: "1px solid rgba(197,138,50,0.2)" }}
           >
             <Image
@@ -193,175 +169,74 @@ export default function MinistryClient() {
           </div>
 
           {/* Services grid */}
-          <section aria-labelledby="services-heading" className="mb-20">
-            <SectionHeading
-              eyebrow="What We Do"
-              title="Ministry Services"
-            />
+          <section aria-labelledby="services-heading" className="mb-16">
+            <SectionHeading eyebrow="What We Do" title="Ministry Services" />
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {services.map((s) => (
                 <div
                   key={s.title}
-                  className="p-6 rounded-2xl transition-all duration-300 hover:-translate-y-1"
+                  className="flex flex-col p-7 rounded-2xl transition-all duration-300 hover:-translate-y-1"
                   style={{
-                    background: "rgba(255,255,255,0.03)",
-                    border: "1px solid rgba(197,138,50,0.15)",
+                    background: `linear-gradient(145deg, ${s.accent} 0%, rgba(8,8,11,0.95) 100%)`,
+                    border: "1px solid rgba(197,138,50,0.18)",
                   }}
                 >
-                  <span className="text-3xl mb-4 block" aria-hidden="true">{s.icon}</span>
+                  {/* Icon + tag */}
+                  <div className="flex items-start justify-between mb-5">
+                    <span
+                      className="flex items-center justify-center w-12 h-12 rounded-xl text-2xl shrink-0"
+                      style={{ background: "rgba(197,138,50,0.08)", border: "1px solid rgba(197,138,50,0.2)" }}
+                      aria-hidden="true"
+                    >
+                      {s.icon}
+                    </span>
+                    <span
+                      className="text-[0.55rem] tracking-[0.18em] uppercase font-medium text-right leading-relaxed"
+                      style={{ color: "rgba(197,138,50,0.6)", fontFamily: "var(--font-montserrat)", maxWidth: "55%" }}
+                    >
+                      {s.tag}
+                    </span>
+                  </div>
+
+                  {/* Title */}
                   <h3
-                    className="text-[0.88rem] font-semibold tracking-[0.12em] uppercase text-[#F5F4F3] mb-2"
+                    className="text-[1rem] font-semibold tracking-[0.1em] uppercase text-[#F5F4F3] mb-2"
                     style={{ fontFamily: "var(--font-montserrat)" }}
                   >
                     {s.title}
                   </h3>
+
+                  {/* Short desc */}
                   <p
-                    className="text-[0.8rem] leading-relaxed"
-                    style={{ color: "rgba(217,202,184,0.75)", fontFamily: "var(--font-montserrat)" }}
+                    className="text-[0.78rem] font-medium mb-3"
+                    style={{ color: "#C58A32", fontFamily: "var(--font-montserrat)" }}
                   >
                     {s.desc}
                   </p>
+
+                  {/* Divider */}
+                  <div className="h-px mb-4" style={{ background: "linear-gradient(90deg, rgba(197,138,50,0.3), transparent)" }} />
+
+                  {/* Detail */}
+                  <p
+                    className="text-[0.78rem] leading-[1.85] flex-1"
+                    style={{ color: "rgba(217,202,184,0.7)", fontFamily: "var(--font-montserrat)" }}
+                  >
+                    {s.detail}
+                  </p>
+
+                  {/* CTA */}
+                  {s.href && (
+                    <Link
+                      href={s.href}
+                      className="inline-flex items-center gap-1.5 mt-5 text-[0.7rem] tracking-[0.12em] uppercase font-semibold transition-colors hover:text-[#F5D58D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C58A32] rounded"
+                      style={{ color: "#C58A32", fontFamily: "var(--font-montserrat)" }}
+                    >
+                      {s.cta} <span aria-hidden="true">→</span>
+                    </Link>
+                  )}
                 </div>
               ))}
-            </div>
-          </section>
-
-          {/* Greeting Card Inquiry Form */}
-          <section aria-labelledby="greeting-card-heading" className="mb-8">
-            <SectionHeading
-              eyebrow="Custom Greeting Cards"
-              title="Request a Card"
-              subtitle="Every card is personally crafted and prayed over. Fill out the form below and Minister Taylor will create something just for your person and occasion."
-            />
-
-            <div
-              className="rounded-2xl overflow-hidden"
-              style={{
-                background: "rgba(255,255,255,0.02)",
-                border: "1px solid rgba(197,138,50,0.2)",
-              }}
-            >
-              <div
-                className="px-6 py-4"
-                style={{
-                  background: "linear-gradient(135deg, #41204F, #652A75)",
-                  borderBottom: "1px solid rgba(197,138,50,0.15)",
-                }}
-              >
-                <p
-                  className="text-[0.7rem] tracking-[0.2em] uppercase text-[rgba(245,213,141,0.8)]"
-                  style={{ fontFamily: "var(--font-montserrat)" }}
-                >
-                  ✉️ Greeting Card Request Form
-                </p>
-              </div>
-
-              <div className="p-6 lg:p-8">
-                {submitted ? (
-                  <div className="text-center py-10">
-                    <div
-                      className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-5"
-                      style={{ border: "2px solid #C58A32", background: "rgba(197,138,50,0.1)" }}
-                    >
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M4 12 L10 18 L20 6" stroke="#F5D58D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </div>
-                    <h3
-                      className="text-xl font-light tracking-[0.1em] uppercase text-[#F5F4F3] mb-3"
-                      style={{ fontFamily: "var(--font-montserrat)" }}
-                    >
-                      Request Received!
-                    </h3>
-                    <p
-                      className="text-[0.85rem] leading-relaxed max-w-md mx-auto"
-                      style={{ color: "rgba(217,202,184,0.8)", fontFamily: "var(--font-montserrat)" }}
-                    >
-                      Minister Taylor will review your request and be in touch at{" "}
-                      <strong style={{ color: "#F5D58D" }}>{form.yourEmail}</strong> within 2–3 business days.
-                    </p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-5">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <div>
-                        <label htmlFor="yourName" style={labelStyle}>Your Name</label>
-                        <input id="yourName" name="yourName" required value={form.yourName} onChange={handleChange} style={inputStyle} />
-                      </div>
-                      <div>
-                        <label htmlFor="yourEmail" style={labelStyle}>Your Email</label>
-                        <input id="yourEmail" name="yourEmail" type="email" required value={form.yourEmail} onChange={handleChange} style={inputStyle} />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <div>
-                        <label htmlFor="recipientName" style={labelStyle}>Recipient&apos;s Name</label>
-                        <input id="recipientName" name="recipientName" required value={form.recipientName} onChange={handleChange} style={inputStyle} />
-                      </div>
-                      <div>
-                        <label htmlFor="relationship" style={labelStyle}>Your Relationship to Them</label>
-                        <input id="relationship" name="relationship" required value={form.relationship} onChange={handleChange} style={inputStyle} placeholder="e.g. mother, friend, pastor" />
-                      </div>
-                    </div>
-                    <div>
-                      <label htmlFor="occasion" style={labelStyle}>Occasion / Purpose</label>
-                      <select id="occasion" name="occasion" required value={form.occasion} onChange={handleChange} style={inputStyle}>
-                        <option value="" style={{ background: "#141016" }}>Select an occasion…</option>
-                        {["Birthday", "Encouragement", "Healing / Hospital", "Bereavement", "Celebration", "Anniversary", "Just Because", "Other"].map((o) => (
-                          <option key={o} value={o} style={{ background: "#141016" }}>{o}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label htmlFor="whatTheyMeanToYou" style={labelStyle}>What does this person mean to you?</label>
-                      <textarea
-                        id="whatTheyMeanToYou"
-                        name="whatTheyMeanToYou"
-                        required
-                        rows={3}
-                        value={form.whatTheyMeanToYou}
-                        onChange={handleChange}
-                        style={{ ...inputStyle, resize: "vertical" }}
-                        placeholder="Share who they are to you and what you want them to feel when they read this card…"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="messageTheme" style={labelStyle}>Message Theme or Scripture (optional)</label>
-                      <input id="messageTheme" name="messageTheme" value={form.messageTheme} onChange={handleChange} style={inputStyle} placeholder="e.g. strength, healing, identity, Jeremiah 29:11" />
-                    </div>
-                    <div>
-                      <label htmlFor="specialInstructions" style={labelStyle}>Any Special Instructions (optional)</label>
-                      <textarea
-                        id="specialInstructions"
-                        name="specialInstructions"
-                        rows={2}
-                        value={form.specialInstructions}
-                        onChange={handleChange}
-                        style={{ ...inputStyle, resize: "vertical" }}
-                        placeholder="Anything else Minister Taylor should know…"
-                      />
-                    </div>
-                    {error && (
-                      <p className="text-[0.78rem]" style={{ color: "#f87171", fontFamily: "var(--font-montserrat)" }}>
-                        {error}
-                      </p>
-                    )}
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="w-full sm:w-auto px-10 py-3.5 rounded-full font-semibold text-[0.78rem] tracking-[0.12em] uppercase transition-all duration-300 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5D58D] disabled:opacity-50 disabled:cursor-not-allowed"
-                      style={{
-                        fontFamily: "var(--font-montserrat)",
-                        background: "linear-gradient(135deg, #8B5E1A 0%, #C58A32 40%, #F5D58D 70%, #C58A32 100%)",
-                        color: "#1a0e00",
-                        boxShadow: "0 4px 16px rgba(197,138,50,0.3)",
-                      }}
-                    >
-                      {submitting ? "Submitting…" : "Submit Request"}
-                    </button>
-                  </form>
-                )}
-              </div>
             </div>
           </section>
         </div>

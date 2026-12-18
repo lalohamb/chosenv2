@@ -1,3 +1,4 @@
+import Image from "next/image";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/ui/SiteFooter";
 import PageShell from "@/components/ui/PageShell";
@@ -39,7 +40,7 @@ export default function AboutPage() {
             subtitle="Called, equipped, and definitely chosen."
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16 items-stretch">
             <div className="space-y-5">
               {[
                 `Minister LaTonya Taylor is the founder of Definitely-Chosen Ministries LLC — a Spirit-led ministry rooted in identity, restoration, and Kingdom activation. Based in the Chicago area, she has been walking in her calling through prayer, teaching, altar ministry, and custom-crafted spiritual products.`,
@@ -58,52 +59,26 @@ export default function AboutPage() {
               ))}
             </div>
 
-            {/* Bio card */}
+            {/* Profile photo */}
             <div
-              className="rounded-2xl p-8 h-fit"
-              style={{
-                background: "linear-gradient(135deg, rgba(65,32,79,0.4) 0%, rgba(8,8,11,0.8) 100%)",
-                border: "1px solid rgba(197,138,50,0.2)",
-              }}
+              className="relative w-full min-h-[500px] rounded-2xl overflow-hidden"
+              style={{ border: "1px solid rgba(197,138,50,0.2)" }}
             >
-              <p
-                className="text-[0.6rem] tracking-[0.3em] uppercase mb-4 font-medium"
-                style={{ color: "#C58A32", fontFamily: "var(--font-montserrat)" }}
-              >
-                Ministry At a Glance
-              </p>
-              {[
-                { label: "Founded", value: "2019" },
-                { label: "Based In", value: "Chicago Area, IL" },
-                { label: "Ministry Focus", value: "Identity · Restoration · Activation" },
-                { label: "Products", value: "Apparel, Prayer Shawls, Books, Digital Downloads" },
-                { label: "Events", value: "Quarterly Gatherings · Speaking Engagements" },
-                { label: "Social", value: "@definitelychosen (Instagram & Facebook)" },
-                { label: "Phone", value: "(815) 579-0015" },
-              ].map(({ label, value }) => (
-                <div
-                  key={label}
-                  className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-4 py-3"
-                  style={{ borderBottom: "1px solid rgba(197,138,50,0.1)" }}
-                >
-                  <span
-                    className="text-[0.62rem] tracking-[0.2em] uppercase font-medium shrink-0 sm:w-28"
-                    style={{ color: "#C58A32", fontFamily: "var(--font-montserrat)" }}
-                  >
-                    {label}
-                  </span>
-                  <span
-                    className="text-[0.82rem]"
-                    style={{ color: "rgba(245,244,243,0.85)", fontFamily: "var(--font-montserrat)" }}
-                  >
-                    {value}
-                  </span>
-                </div>
-              ))}
+              <Image
+                src="/images/830695429_10243293466654501_8675258495311865936_n.jpg"
+                alt="Minister LaTonya Taylor, founder of Definitely-Chosen Ministries"
+                fill
+                className="object-cover object-top"
+                sizes="(max-width: 1024px) 100vw, 550px"
+                priority
+              />
+              <div
+                className="absolute inset-0"
+                style={{ background: "linear-gradient(to top, rgba(8,8,11,0.5) 0%, transparent 50%)" }}
+                aria-hidden="true"
+              />
             </div>
           </div>
-
-          {/* Mission pillars */}
           <div
             className="p-8 rounded-2xl text-center"
             style={{
